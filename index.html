@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10152b">
+<meta name="description" content="MONSTERFIGHT: forma tu equipo de tres Monsters, supera ocho gimnasios y reta al campeón de la Liga.">
+<meta property="og:title" content="MONSTERFIGHT">
+<meta property="og:description" content="Forma tu equipo, domina los tipos y conquista la Liga MONSTERFIGHT.">
+<meta property="og:type" content="website">
+<title>MONSTERFIGHT</title>
+<style>
+:root{
+  --bg:#0b1020;--panel:#141d35;--panel2:#1b2744;--line:rgba(193,211,255,.13);
+  --text:#f2f5ff;--muted:#aab5d2;--gold:#ffd166;--cyan:#63e6e2;--red:#ff667c;
+  --shadow:0 22px 60px rgba(0,0,0,.34);--radius:22px;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% 0%,rgba(76,96,170,.25),transparent 35%),radial-gradient(ellipse at 90% 20%,rgba(30,181,178,.12),transparent 30%),linear-gradient(145deg,#0a0f1f,#111a31 55%,#0c1327);}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.42}
+#app{min-height:100vh;max-width:1440px;margin:0 auto;padding:28px clamp(14px,3vw,42px) 42px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:1000;letter-spacing:.09em;font-size:19px;text-transform:uppercase}
+.brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#ffbd4a,#ff5d73);color:#161b2f;font-size:18px;box-shadow:0 6px 18px #ff6a7055}
+.brand span{color:var(--gold)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.eyebrow{margin:0 0 10px;color:var(--cyan);font-weight:850;text-transform:uppercase;letter-spacing:.16em;font-size:11px}
+.muted{color:var(--muted)}
+.panel{background:linear-gradient(150deg,rgba(28,40,70,.95),rgba(18,27,50,.96));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;padding:13px 18px;border:0;border-radius:13px;font-weight:850;color:#141a2c;background:linear-gradient(135deg,#ffe08a,#ffbd55);box-shadow:0 9px 22px #ffbe5530;transition:transform .15s,filter .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06)}
+.btn.secondary{color:var(--text);background:#263653;box-shadow:none;border:1px solid var(--line)}
+.btn.ghost{color:#dce5ff;background:transparent;box-shadow:none;border:1px solid var(--line)}
+.btn.danger{color:white;background:linear-gradient(135deg,#ff7189,#d94c6f);box-shadow:0 8px 20px #e94b7130}
+.btn.small{padding:9px 12px;font-size:12px;border-radius:10px}
+.hero{min-height:590px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:28px;padding:clamp(25px,5vw,66px);overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;width:430px;height:430px;border-radius:50%;right:5%;top:8%;border:1px solid #a9bfff18;box-shadow:0 0 0 38px #a9bfff08,0 0 0 78px #a9bfff06;pointer-events:none}
+.hero h1{font-size:clamp(48px,7.5vw,100px);line-height:.88;letter-spacing:-.075em;margin:0 0 20px;font-weight:1000;text-shadow:0 8px 40px #0007}
+.hero h1 span{display:block;color:var(--gold)}
+.hero-copy{position:relative;z-index:1;max-width:650px}
+.hero-copy>p:not(.eyebrow){font-size:16px;line-height:1.7;color:#bec9e3;max-width:550px}
+.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:25px 0 30px}
+.metric{border:1px solid var(--line);background:#ffffff08;padding:9px 13px;border-radius:10px;color:#d9e3ff;font-size:12px;font-weight:800}
+.name-form{display:flex;gap:10px;flex-wrap:wrap;max-width:520px}
+.field{background:#0c1429;border:1px solid #52658c66;border-radius:12px;padding:13px 15px;color:white;outline:none;min-width:0}
+.field:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #63e6e222}
+.name-form input{flex:1;min-width:180px}
+.hero-art{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;min-height:390px}
+.hero-monster{position:absolute;display:grid;place-items:center;filter:drop-shadow(0 22px 24px #0009);animation:float 4s ease-in-out infinite}
+.hero-monster svg{width:clamp(130px,19vw,235px);height:auto}
+.hero-monster.one{transform:translate(-105px,45px) rotate(-8deg)}
+.hero-monster.two{transform:translate(95px,-48px) scale(.84) rotate(7deg);animation-delay:-1.2s}
+.hero-monster.three{transform:translate(5px,108px) scale(.7);animation-delay:-2s}
+@keyframes float{0%,100%{margin-top:0}50%{margin-top:-13px}}
+.section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:8px 0 22px}
+.section-heading h1,.section-heading h2{margin:0;font-size:clamp(27px,4vw,42px);letter-spacing:-.04em}
+.section-heading p{margin:7px 0 0;color:var(--muted);line-height:1.5}
+.selection-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.roster-tools{display:flex;gap:10px;flex-wrap:wrap;padding:15px;margin-bottom:14px;align-items:center}
+.roster-tools .field{flex:1;min-width:160px}
+.roster-tools select{min-width:190px}
+.roster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mon-card{padding:13px;position:relative;overflow:hidden;min-width:0;transition:transform .15s,border-color .15s}
+.mon-card:hover{transform:translateY(-3px);border-color:#b4c5ff55}
+.mon-card.chosen{border-color:var(--gold);box-shadow:0 0 0 1px #ffd16655,0 15px 35px #0003}
+.mon-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mon-card-top .type-pill{font-size:10px}
+.mon-art{display:flex;justify-content:center;align-items:center;height:112px;margin:2px 0 4px;background:radial-gradient(ellipse at 50% 85%,#8296ca20,transparent 60%)}
+.mon-art svg{height:118px;width:118px;max-width:100%;filter:drop-shadow(0 9px 8px #0004)}
+.mon-card h3{margin:4px 0 8px;text-align:center;font-size:16px;letter-spacing:-.02em}
+.role-tag{display:block;text-align:center;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px}
+.stat-line{display:grid;grid-template-columns:48px 1fr 27px;gap:6px;align-items:center;font-size:10px;color:#c6d1e9;margin:5px 0}
+.stat-track{height:6px;border-radius:99px;background:#080e1d;overflow:hidden}
+.stat-fill{height:100%;border-radius:99px}
+.card-action{width:100%;margin-top:9px}
+.team-panel{padding:17px;position:sticky;top:14px}
+.team-panel h3{margin:0 0 6px;font-size:18px}
+.team-panel>p{color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 16px}
+.team-slot{display:flex;align-items:center;gap:10px;min-height:75px;padding:8px;margin:8px 0;border:1px dashed #7484a84a;border-radius:13px;background:#0c14252e}
+.team-slot.filled{border-style:solid;border-color:#ffd16660;background:#ffd1660b}
+.team-slot svg{width:54px;height:54px;flex:none}
+.team-slot strong{display:block;font-size:13px}
+.team-slot small{color:var(--muted);font-size:10px}
+.slot-empty{font-size:12px;color:#8290b1}
+.slot-remove{margin-left:auto;border:0;background:#ffffff0d;color:#ff9aaa;width:25px;height:25px;border-radius:8px}
+.team-panel .btn{width:100%;margin-top:12px}
+.hint{font-size:11px;line-height:1.45;color:#91a0c1;margin-top:12px}
+.progress-strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.progress-dot{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#263550;color:#9eacc8;font-size:11px;font-weight:900;border:1px solid var(--line)}
+.progress-dot.done{background:#2c936e;color:white;border-color:#65dbad}
+.progress-dot.next{background:#ffd166;color:#1a2030;border-color:#ffe6a5;box-shadow:0 0 0 4px #ffd1661d}
+.gym-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 22px}
+.gym-card{padding:18px;min-height:205px;position:relative;overflow:hidden}
+.gym-card:after{content:"";position:absolute;width:115px;height:115px;border:18px solid var(--gym-color,#fff);opacity:.045;border-radius:50%;right:-30px;bottom:-48px}
+.gym-card.locked{opacity:.55;filter:saturate(.5)}
+.gym-card.active{border-color:var(--gym-color);box-shadow:0 0 0 1px color-mix(in srgb,var(--gym-color),transparent 60%),0 15px 40px #0004}
+.gym-number{font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.gym-card h3{margin:13px 0 4px;font-size:19px}
+.gym-card .gym-type{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.1em}
+.gym-creatures{margin:13px 0;color:#b8c5e2;font-size:11px;line-height:1.5;min-height:34px}
+.gym-card .btn{width:100%;margin-top:6px}
+.campaign-team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.team-mini{display:flex;gap:10px;align-items:center;padding:10px 13px}
+.team-mini svg{width:54px;height:54px;flex:none}
+.team-mini strong{display:block;font-size:13px}
+.team-mini small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.battle-shell{max-width:1160px;margin:0 auto}
+.battle-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.battle-head h2{margin:0;font-size:21px}
+.arena{position:relative;min-height:400px;padding:24px 27px 18px;overflow:hidden;background:linear-gradient(180deg,#1c2b4b,#263a60 54%,#152341);border:1px solid #bbd0ff28;border-radius:25px;box-shadow:var(--shadow)}
+.arena:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 22% 35%,#91a9ff17,transparent 32%),radial-gradient(ellipse at 82% 28%,#6fe1d51a,transparent 34%),linear-gradient(180deg,transparent 0 60%,#08112640 60%);pointer-events:none}
+.arena:after{content:"";position:absolute;left:-5%;right:-5%;bottom:66px;height:82px;border-radius:50%;background:#09132966;border-top:2px solid #bbd0ff2b;box-shadow:0 -10px 40px #07102370;pointer-events:none}
+.battlefield{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:290px}
+.fighter{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.fighter.foe{align-items:flex-end;text-align:right}
+.fighter.player{align-items:flex-start;text-align:left}
+.fighter-info{width:min(100%,330px);padding:13px 15px;border-radius:14px;background:#0b1328d9;border:1px solid #c7d6ff22;box-shadow:0 8px 24px #0003}
+.fighter-info h3{margin:0 0 7px;font-size:18px}
+.fighter-sub{display:flex;justify-content:space-between;gap:8px;color:#aebcda;font-size:10px;margin-bottom:8px}
+.hp-track{height:9px;border-radius:99px;background:#38445c;overflow:hidden}
+.hp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#54dfaa,#b7ef76);transition:width .25s}
+.hp-fill.mid{background:linear-gradient(90deg,#ffc85e,#ffe78a)}
+.hp-fill.low{background:linear-gradient(90deg,#fa6680,#ff9b83)}
+.hp-number{display:block;margin-top:5px;font-size:10px;color:#c1cce3}
+.fighter-art{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;flex:1;min-height:185px;width:100%;margin-top:5px}
+.fighter-art svg{width:min(100%,225px);height:210px;overflow:visible;filter:drop-shadow(0 18px 13px #03081788)}
+.fighter.foe .fighter-art svg{transform:scaleX(-1) scale(.9)}
+.fighter.player .fighter-art svg{transform:scale(1.05)}
+.versus{position:absolute;z-index:3;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-8deg);font-size:25px;font-weight:1000;font-style:italic;color:#ffdc87;text-shadow:0 3px #603b4d,0 6px 15px #0008;opacity:.8}
+.battle-log{position:relative;z-index:4;min-height:47px;margin-top:5px;padding:11px 14px;border-radius:12px;background:#0b1428d9;border:1px solid #c6d6ff20;color:#d9e5ff;font-size:12px;line-height:1.5;text-align:center}
+.battle-controls{display:grid;grid-template-columns:1.45fr .85fr;gap:14px;margin-top:15px}
+.control-panel{padding:17px}
+.control-panel h3{margin:0 0 5px;font-size:15px}
+.control-panel>p{margin:0 0 12px;color:var(--muted);font-size:11px}
+.move-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.move-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:12px;border-radius:12px;background:#253553;border:1px solid #aabfff21;color:white;min-width:0;transition:background .15s,border .15s}
+.move-btn:hover:not(:disabled){background:#314568;border-color:#ffd16688}
+.move-btn strong{display:block;font-size:12px}
+.move-btn small{display:block;color:#aab9d8;font-size:10px;margin-top:4px}
+.move-power{font-weight:950;color:var(--gold);font-size:15px;white-space:nowrap}
+.cooldown{font-size:9px;color:#ffb2bd;display:block;margin-top:3px}
+.bench-list{display:grid;gap:8px}
+.bench-btn{display:flex;align-items:center;gap:8px;text-align:left;padding:8px;border-radius:11px;color:white;background:#202f4c;border:1px solid transparent}
+.bench-btn:hover:not(:disabled){border-color:#8de6dc77}
+.bench-btn.active{border-color:#ffd166;background:#493e2a55}
+.bench-btn svg{width:42px;height:42px;flex:none}
+.bench-btn strong{display:block;font-size:11px}
+.bench-btn small{display:block;color:#aab9d8;font-size:9px;margin-top:3px}
+.result-panel{max-width:700px;margin:9vh auto;padding:34px;text-align:center}
+.result-icon{width:88px;height:88px;display:grid;place-items:center;margin:0 auto 17px;border-radius:26px;background:#ffd16618;border:1px solid #ffd16655;font-size:42px}
+.result-panel h1{font-size:clamp(31px,5vw,50px);letter-spacing:-.05em;margin:0 0 12px}
+.result-panel p{color:#bac6e1;line-height:1.65;margin:0 auto 22px;max-width:540px}
+.result-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0 25px}
+.result-stats span{padding:10px 14px;border-radius:11px;background:#ffffff0a;border:1px solid var(--line);font-weight:850;font-size:12px}
+.postgame-hero{padding:clamp(22px,4vw,42px);display:grid;grid-template-columns:1.15fr .85fr;gap:25px;align-items:center;overflow:hidden}
+.postgame-hero h1{font-size:clamp(33px,5vw,58px);letter-spacing:-.06em;line-height:1;margin:0 0 12px}
+.postgame-art{display:flex;align-items:center;justify-content:center;min-height:210px}
+.postgame-art svg{width:190px;height:190px;filter:drop-shadow(0 18px 18px #0008)}
+.defense-count{font-size:clamp(42px,7vw,70px);font-weight:1000;color:var(--gold);letter-spacing:-.06em;line-height:1}
+.postgame-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.champ-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #ffd16666;border-radius:99px;color:#ffe2a0;background:#ffd16611;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.footer-note{text-align:center;color:#7180a2;font-size:10px;margin:30px 0 0}
+.chart-overlay{position:fixed;inset:0;z-index:30;background:#050914d9;backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px}.chart-dialog{width:min(1180px,100%);max-height:90vh;overflow:hidden;padding:20px;border-radius:20px;background:#131e38;border:1px solid #c4d4ff35;box-shadow:0 25px 70px #000b}.chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.chart-head h2{margin:0;font-size:22px}.chart-scroll{overflow:auto;max-height:58vh;border-radius:12px;border:1px solid var(--line)}.type-table{border-collapse:separate;border-spacing:0;min-width:850px;width:100%;font-size:11px;text-align:center}.type-table th,.type-table td{padding:8px 7px;border-right:1px solid #ffffff10;border-bottom:1px solid #ffffff10}.type-table th{background:#202e4c;position:sticky;top:0;z-index:2}.type-table th:first-child{left:0;z-index:3}.type-table td:first-child{position:sticky;left:0;background:#1b2947;z-index:1;text-align:left;font-weight:900}.effect-x2{color:#70e2b1;font-weight:1000}.effect-half{color:#ffbe6b;font-weight:1000}.chart-note{color:#aebbd8;font-size:11px;line-height:1.6;margin:12px 2px 0}.chart-note b{color:#ffe2a0}
+.toast{position:fixed;z-index:20;bottom:22px;left:50%;transform:translateX(-50%);padding:12px 17px;background:#f5d78a;color:#1a2031;border-radius:12px;font-size:12px;font-weight:850;box-shadow:0 12px 30px #0007;max-width:90vw;text-align:center}
+@media(max-width:1050px){.roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gym-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.selection-layout{grid-template-columns:minmax(0,1fr) 280px}}
+@media(max-width:760px){#app{padding:17px 12px 30px}.hero{grid-template-columns:1fr;min-height:0;padding:29px 22px}.hero-art{min-height:245px;order:-1}.hero-monster svg{width:145px}.hero-monster.one{transform:translate(-75px,30px)}.hero-monster.two{transform:translate(70px,-25px) scale(.82)}.hero-monster.three{transform:translate(0,74px) scale(.7)}.selection-layout{grid-template-columns:1fr}.team-panel{position:static;order:-1}.roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team-slot{min-height:60px}.team-panel .team-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.team-slot{padding:6px;display:block;text-align:center}.team-slot svg{width:50px;height:50px}.slot-remove{margin:4px auto 0;display:block}.team-slot .slot-empty{display:block;padding:12px 0}.team-slot strong{font-size:11px}.team-slot small{font-size:9px}.campaign-team{grid-template-columns:1fr}.battle-controls{grid-template-columns:1fr}.arena{padding:16px 12px 13px;min-height:370px}.battlefield{gap:8px;min-height:275px}.fighter-art{min-height:170px}.fighter-art svg{height:170px}.fighter-info{padding:10px}.fighter-info h3{font-size:14px}.versus{font-size:18px}.battle-log{font-size:11px}.postgame-hero{grid-template-columns:1fr}.postgame-art{min-height:145px}.postgame-art svg{width:140px;height:140px}}
+@media(max-width:440px){.roster-grid{grid-template-columns:1fr 1fr;gap:8px}.mon-card{padding:9px}.mon-art{height:90px}.mon-art svg{height:94px;width:94px}.mon-card h3{font-size:13px}.stat-line{grid-template-columns:42px 1fr 22px;font-size:9px}.roster-tools select{width:100%}.gym-grid{grid-template-columns:1fr 1fr;gap:8px}.gym-card{padding:13px;min-height:198px}.gym-card h3{font-size:16px}.move-grid{grid-template-columns:1fr}.battle-head h2{font-size:16px}.fighter-info{width:100%;padding:8px}.fighter-sub{font-size:9px}.fighter-art svg{height:145px}.battlefield{min-height:245px}.arena{min-height:350px}.hero h1{font-size:53px}}
+/* MONSTERFIGHT · interfaz compacta, legible y adaptable */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{min-height:100svh}
+#app{min-height:100svh;padding:12px clamp(10px,2vw,28px) 18px;overflow-x:clip}
+button,input,select{min-height:42px}
+.muted,.hint,.eyebrow,.metric,.role-tag,.stat-line,.team-slot small,.team-mini small,.gym-number,.gym-type,.gym-creatures,.fighter-sub,.hp-number,.move-btn small,.bench-btn small,.chart-note,.footer-note,.slot-empty{font-size:12px!important;line-height:1.35}
+.eyebrow{letter-spacing:.1em;margin-bottom:7px}
+.hint{color:#b8c6e3}
+.mon-card{padding:11px;min-width:0}
+.mon-card h3{font-size:17px}
+.mon-card .stat-line{font-size:12px!important}
+.stat-track{height:7px}
+.card-action{min-height:42px;font-size:13px}
+.mon-card.chosen{animation:chosen-pop .32s ease-out}
+.mon-card.chosen:after{content:"✓";position:absolute;right:9px;top:40px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--gold);color:#20253a;font-weight:1000;box-shadow:0 0 0 5px #ffd16625}
+@keyframes chosen-pop{0%{transform:scale(.97)}60%{transform:scale(1.025)}100%{transform:scale(1)}}
+.mon-art svg,.team-slot svg,.team-mini svg,.bench-btn svg{transition:transform .25s ease,filter .25s ease}
+.mon-card:hover .mon-art svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 12px 13px #0007)}
+.team-panel{z-index:5;backdrop-filter:blur(12px)}
+.team-slot{min-height:78px}
+.team-slot.filled{animation:slot-arrive .25s ease-out}
+@keyframes slot-arrive{from{opacity:.35;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.selection-layout{align-items:stretch}
+.selection-layout>div:first-child{min-width:0}
+.roster-grid{align-content:start}
+/* Arena de batalla: el HUD y los comandos quedan dentro de la zona visible. */
+.battle-shell{width:100%;max-width:1240px}
+.arena{min-height:0;height:clamp(330px,44vh,470px);padding:17px 22px 13px}
+.battlefield{height:100%;min-height:0;grid-template-columns:1fr 1fr;gap:28px}
+.fighter{min-height:0}
+.fighter-info{width:min(100%,360px);padding:12px 15px;border-radius:15px;background:linear-gradient(145deg,#0b1428ed,#131f39eF);backdrop-filter:blur(7px)}
+.fighter-info h3{font-size:19px}
+.fighter-sub{font-size:12px!important}
+.hp-track{height:10px}
+.hp-number{font-size:12px!important}
+.fighter-art{min-height:0;margin-top:0;flex:1}
+.fighter-art svg{width:min(100%,235px);height:min(25vh,220px);overflow:visible;filter:drop-shadow(0 18px 13px #03081799);animation:monster-idle 2.8s ease-in-out infinite}
+.fighter.foe .fighter-art svg{transform:scaleX(-1) scale(.92)}
+.fighter.player .fighter-art svg{transform:scale(1.05)}
+@keyframes monster-idle{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.versus{font-size:20px;opacity:.55}
+.battle-log{min-height:54px;margin-top:8px;padding:12px 15px;font-size:14px;line-height:1.4;display:flex;align-items:center;justify-content:center}
+.battle-controls{grid-template-columns:1.35fr .9fr;gap:12px;margin-top:11px;min-height:0}
+.control-panel{padding:13px;min-width:0;min-height:0}
+.control-panel h3{font-size:17px;margin-bottom:8px}
+.control-panel>p{display:none}
+.move-grid{gap:9px}
+.move-btn{min-height:66px;padding:11px 13px;border-radius:13px}
+.move-btn strong{font-size:14px}
+.move-btn small{font-size:12px!important}
+.move-power{font-size:17px}
+.cooldown{font-size:12px!important}
+.bench-list{gap:7px}
+.bench-btn{min-height:58px;padding:6px 9px;gap:10px}
+.bench-btn svg{width:48px;height:48px}
+.bench-btn strong{font-size:13px}
+.bench-btn small{font-size:12px!important}
+/* Ataques, impactos y pequeños efectos de energía. */
+.fighter.attacking.player .fighter-art svg{animation:player-lunge .48s cubic-bezier(.2,.8,.2,1)}
+.fighter.attacking.foe .fighter-art svg{animation:foe-lunge .48s cubic-bezier(.2,.8,.2,1)}
+.fighter.hit .fighter-art svg{animation:hit-shake .42s ease-in-out}
+@keyframes player-lunge{0%{translate:0 0}45%{translate:60px -8px;scale:1.08}100%{translate:0 0}}
+@keyframes foe-lunge{0%{translate:0 0}45%{translate:-60px -8px;scale:1.08}100%{translate:0 0}}
+@keyframes hit-shake{0%,100%{translate:0 0;filter:brightness(1)}20%{translate:-9px 0;filter:brightness(2)}45%{translate:8px 0;filter:brightness(1.5)}70%{translate:-5px 0;filter:brightness(1.2)}}
+.battle-fx{position:absolute;z-index:5;left:50%;top:28%;transform:translate(-50%,-50%);font-size:clamp(26px,4vw,42px);font-weight:1000;color:#fff;text-shadow:0 3px 0 #172443,0 0 20px var(--fx-color,#fff);pointer-events:none;animation:fx-pop .65s ease-out forwards;white-space:nowrap}
+@keyframes fx-pop{0%{opacity:0;translate:0 18px;scale:.45}35%{opacity:1;translate:0 -8px;scale:1.2}100%{opacity:0;translate:0 -30px;scale:.9}}
+.arena.flash-player:after,.arena.flash-foe:after{animation:platform-flash .35s ease-out}
+@keyframes platform-flash{0%,100%{filter:brightness(1)}45%{filter:brightness(2.2)}}
+.move-btn:disabled{filter:saturate(.55);opacity:.65}
+.move-btn:not(:disabled){position:relative;overflow:hidden}
+.move-btn:not(:disabled):after{content:"";position:absolute;inset:-60% auto -60% -35%;width:25%;background:#ffffff17;transform:rotate(20deg);transition:left .35s}
+.move-btn:not(:disabled):hover:after{left:120%}
+.result-panel{margin:clamp(25px,8vh,90px) auto}
+.chart-note{font-size:12px!important}
+.footer-note{font-size:12px!important;margin:15px 0 0}
+@media(min-width:1000px){
+  .selection-layout{grid-template-columns:minmax(0,1fr) 320px;gap:14px}
+  .roster-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:calc(100svh - 235px);overflow-y:auto;overflow-x:hidden;padding:4px 8px 10px 2px;scrollbar-width:thin;scrollbar-color:#53688f transparent}
+  .team-panel{position:sticky;top:10px;max-height:calc(100svh - 24px);overflow:auto}
+}
+@media(min-width:900px) and (min-height:740px){
+  #app{padding-top:9px;padding-bottom:9px}
+  .battle-shell{height:calc(100svh - 18px);min-height:700px;max-height:980px;display:flex;flex-direction:column}
+  .battle-head{flex:none;margin-bottom:9px}
+  .arena{height:min(44vh,440px);flex:none}
+  .battle-controls{flex:1;max-height:235px;min-height:205px}
+}
+@media(min-width:761px) and (max-width:999px){.roster-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:68svh;overflow:auto;padding:4px}.selection-layout{grid-template-columns:minmax(0,1fr) 270px}}
+@media(max-width:760px){
+  #app{padding:12px 10px 20px}
+  .selection-layout{grid-template-columns:1fr}
+  .team-panel{position:relative;top:auto;order:-1;max-height:none;overflow:visible}
+  .team-panel .team-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .team-slot{min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+  .team-slot svg{width:48px;height:48px}
+  .team-slot strong{font-size:12px}
+  .team-slot small{font-size:11px!important}
+  .slot-remove{position:absolute;right:4px;top:4px}
+  .roster-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}
+  .battle-shell{height:auto;min-height:0;max-height:none;display:block}
+  .battle-head{align-items:flex-start}
+  .battle-head h2{font-size:18px}
+  .arena{height:clamp(320px,46svh,390px);min-height:320px;padding:11px 9px}
+  .battlefield{min-height:0;height:100%;gap:8px}
+  .fighter-info{width:100%;padding:9px}
+  .fighter-info h3{font-size:15px}
+  .fighter-sub{font-size:11px!important;flex-wrap:wrap}
+  .fighter-art svg{height:clamp(145px,25svh,190px);width:100%}
+  .versus{font-size:16px}
+  .battle-log{font-size:13px}
+  .battle-controls{grid-template-columns:minmax(0,1.16fr) minmax(112px,.84fr);max-height:none;gap:8px}
+  .control-panel{padding:9px}
+  .control-panel h3{font-size:14px}
+  .move-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .move-btn{min-height:68px;padding:8px}
+  .move-btn strong{font-size:12px}
+  .move-btn small{font-size:11px!important}
+  .bench-list{grid-template-columns:1fr;gap:5px}
+  .bench-btn{flex-direction:row;text-align:left;gap:5px;min-width:0;padding:4px;min-height:48px}
+  .bench-btn svg{width:38px;height:38px}
+  .bench-btn strong{font-size:11px}
+  .bench-btn small{font-size:10px!important}
+  .postgame-hero{grid-template-columns:1fr}
+}
+@media(max-width:440px){
+  .roster-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .mon-card{padding:8px}
+  .mon-art{height:94px}
+  .mon-art svg{width:100px;height:100px}
+  .stat-line{grid-template-columns:48px 1fr 25px;font-size:11px!important}
+  .role-tag{font-size:11px!important;letter-spacing:.03em}
+  .gym-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .move-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .move-btn{min-height:76px;padding:9px}
+  .move-btn strong{font-size:12px}
+  .move-power{font-size:14px}
+  .bench-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bench-btn svg{width:42px;height:42px}
+  .bench-btn strong{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+.pick-progress{display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:14px;background:#172541;border:1px solid var(--line)}
+.pick-progress strong{font-size:16px;color:var(--gold);margin-left:4px;white-space:nowrap}
+.pick-step{width:28px;height:28px;border:1px solid #7080a355;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#9ba9c6;background:#0c1425}
+.pick-step.filled{background:#ffd166;color:#21263a;border-color:#ffe5a0;box-shadow:0 0 0 4px #ffd16618}
+.roster-count{font-size:12px;font-weight:850;color:#dce7ff;white-space:nowrap}
+.team-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.team-panel-head h3{margin:0;font-size:19px}
+.team-panel-head span{color:var(--gold);font-weight:950;font-size:14px}
+.team-warning{color:#ffb5bf;font-size:12px;line-height:1.4}
+.footer-note{display:none}
+@media(max-width:760px){.section-heading{align-items:flex-start}.pick-progress{gap:4px;padding:7px}.pick-step{width:24px;height:24px}.team-panel-head{margin-bottom:5px}}
+
+
+@media(max-width:380px){
+  .battle-head h2{font-size:16px}
+  .battle-head .btn{padding:8px 9px;font-size:11px}
+  .battle-controls{grid-template-columns:minmax(0,1.1fr) minmax(105px,.9fr)}
+  .control-panel h3{font-size:12px}
+  .move-btn{min-height:64px;padding:6px}
+  .move-btn strong{font-size:11px}
+  .move-btn small{font-size:10px!important}
+  .move-power{font-size:12px}
+  .bench-btn svg{width:34px;height:34px}
+  .bench-btn strong{font-size:10px}
+}
+
+@media(max-width:760px){
+  .battle-controls{grid-template-columns:minmax(0,1.16fr) minmax(112px,.84fr);gap:8px}
+  .control-panel{padding:9px}
+  .control-panel h3{font-size:14px}
+  .move-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .move-btn{min-height:68px;padding:8px}
+  .move-btn strong{font-size:12px}
+  .bench-list{grid-template-columns:1fr;gap:5px}
+  .bench-btn{flex-direction:row;text-align:left;gap:5px;min-height:48px;padding:4px}
+  .bench-btn svg{width:38px;height:38px}
+  .bench-btn strong{font-size:11px}
+  .bench-btn small{font-size:10px!important}
+}
+@media(max-width:380px){
+  .battle-controls{grid-template-columns:minmax(0,1.1fr) minmax(105px,.9fr)}
+  .move-btn{min-height:64px;padding:6px}
+  .move-btn strong{font-size:11px}
+  .move-btn small{font-size:10px!important}
+  .move-power{font-size:12px}
+  .bench-btn svg{width:34px;height:34px}
+  .bench-btn strong{font-size:10px}
+}
+
+.arena .battlefield{height:calc(100% - 64px);min-height:0}
+.arena .battle-log{height:56px;min-height:56px;overflow:hidden}
+@media(max-width:760px){.fighter-art svg{height:clamp(128px,19svh,150px)}}
+
+.fighter-art:before{content:"";position:absolute;z-index:0;bottom:14%;width:76%;height:27px;border-radius:50%;background:linear-gradient(90deg,#0b172b55,#b8d6e82c,#0b172b55);border:2px solid #c6e5ff30;box-shadow:0 8px 18px #02081755}
+.fighter-art svg{position:relative;z-index:1}
+.fighter.foe .fighter-art:before{width:68%;height:22px;background:linear-gradient(90deg,#0b172b55,#b8d6e824,#0b172b55)}
+
+/* MONSTERFIGHT · ajuste de encuadre y nueva presentación de la Liga */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{min-height:100dvh}
+#app{width:min(100%,1480px);min-height:100dvh;margin-inline:auto;padding:clamp(9px,1.45vh,18px) clamp(10px,1.8vw,26px) 16px;overflow-x:clip}
+img,svg,canvas{max-width:100%}
+.topbar,.section-heading,.battle-head{min-width:0;flex-wrap:wrap}
+.section-heading>div,.battle-head>div{min-width:0}
+.section-heading p{max-width:70ch}
+
+/* Selección: catálogo ordenado, zona de criaturas desplazable y barra inferior fija al flujo. */
+.selection-layout{display:block;min-width:0}
+.selection-layout>div:first-child{min-width:0}
+.selection-layout .roster-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-height:calc(100dvh - 285px);min-height:230px;overflow:auto;overscroll-behavior:contain;padding:4px 6px 10px 2px;scrollbar-width:thin;scrollbar-color:#586d98 transparent}
+.selection-layout .mon-card{min-width:0;padding:10px}
+.selection-layout .mon-art{height:98px}
+.selection-layout .mon-art svg{width:102px;height:102px}
+.selection-layout .mon-card h3{font-size:15px}
+.selection-layout .stat-line{grid-template-columns:50px minmax(0,1fr) 25px}
+.roster-tools{margin-bottom:10px}
+.selection-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:11px 14px;position:relative}
+.selection-chosen{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.selection-chosen-label{font-size:12px;font-weight:900;color:#dce7ff;margin-right:3px}
+.chosen-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:10px;background:#ffd16612;border:1px solid #ffd16650;color:#ffe7ad;font-size:12px;font-weight:850;max-width:190px}
+.chosen-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selection-buttons{display:flex;gap:8px;flex:none}
+.selection-buttons .btn{white-space:nowrap}
+
+/* Gimnasios: panel de liga con tarjetas compactas y énfasis en el siguiente reto. */
+.league-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 19px;margin:6px 0 12px;background:linear-gradient(112deg,#172747,#243b63 58%,#182b4b);border-color:#afc9ff35;position:relative;overflow:hidden}
+.league-hero:after{content:'MF';position:absolute;right:22%;top:-35px;font-size:150px;font-weight:1000;letter-spacing:-.12em;color:#ffffff08;pointer-events:none}
+.league-hero-copy{position:relative;z-index:1;min-width:0}
+.league-hero h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.045em;margin:0 0 4px}
+.league-hero p{margin:0;color:#bdcce8;font-size:13px}
+.league-hero-progress{display:flex;align-items:center;gap:5px;flex:none;position:relative;z-index:1}
+.league-hero-progress .progress-dot{width:28px;height:28px}
+.league-squad{padding:10px 13px;margin-bottom:12px;display:flex;align-items:center;gap:12px;min-width:0}
+.league-squad-title{flex:none}
+.league-squad-title strong{font-size:12px}
+.league-squad .campaign-team{display:flex;flex:1;min-width:0;gap:8px;margin:0}
+.league-squad .team-mini{flex:1;min-width:0;padding:5px 9px;gap:7px;background:#ffffff06;border-radius:12px}
+.league-squad .team-mini svg{width:43px;height:43px}
+.league-squad .team-mini small{font-size:10px!important}
+.gym-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.gym-card{min-height:0;height:178px;padding:12px 13px;display:flex;flex-direction:column;gap:4px;isolation:isolate;animation:gym-arrive .55s both;animation-delay:calc(var(--card-order,0)*65ms);background:linear-gradient(145deg,#1d2c4a,#121d34);border-color:#b6caff1d;transition:transform .2s,border-color .2s,filter .2s}
+.gym-card:hover{transform:translateY(-3px);border-color:var(--gym-color)!important}
+.gym-card:before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--gym-color);opacity:.9;z-index:-1}
+.gym-card:after{width:90px;height:90px;border-width:14px;right:-30px;bottom:-42px;opacity:.08}
+.gym-topline{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px;font-weight:950;letter-spacing:.09em;color:#9dadca}
+.gym-state{color:#b8c6e3;white-space:nowrap}
+.gym-state.done{color:#77e2b5}
+.gym-emblem{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:1000;background:color-mix(in srgb,var(--gym-color),transparent 84%);color:var(--gym-color);border:1px solid color-mix(in srgb,var(--gym-color),transparent 52%);margin-top:3px}
+.gym-card h3{font-size:17px;margin:1px 0 0;line-height:1.1}
+.gym-card .gym-type{font-size:10px!important;letter-spacing:.08em}
+.gym-card .gym-creatures{font-size:10px!important;line-height:1.25;margin:2px 0 0;min-height:0;color:#aebcda;flex:1}
+.gym-card .btn{min-height:34px;padding:7px 9px;font-size:11px;margin:1px 0 0;border-radius:9px}
+.gym-card-status{font-size:10px;font-weight:900;color:#82e2b8;margin-top:3px}
+.league-finale{padding:13px 17px!important}
+.league-finale h2{font-size:19px!important}
+.league-finale p{font-size:11px!important}
+@keyframes gym-arrive{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Combate y mensajes: animación lenta para poder leer cada acción. */
+.fighter.attacking.player .fighter-art svg{animation:player-lunge .78s cubic-bezier(.2,.8,.2,1)}
+.fighter.attacking.foe .fighter-art svg{animation:foe-lunge .78s cubic-bezier(.2,.8,.2,1)}
+.fighter.hit .fighter-art svg{animation:hit-shake .65s ease-in-out}
+.battle-fx{animation:fx-pop 1.15s ease-out forwards}
+.battle-log{min-height:60px;height:auto!important;overflow:visible!important;padding:12px 16px;white-space:normal;overflow-wrap:anywhere;font-size:14px!important;line-height:1.5}
+.arena .battle-log{height:auto;min-height:60px}
+.sound-toggle{position:fixed;right:14px;top:12px;z-index:60;border:1px solid #afc9ff45;border-radius:999px;padding:9px 13px;background:#101b32f2;color:#f4f6ff;box-shadow:0 8px 22px #0005;font-size:12px;font-weight:900;cursor:pointer;backdrop-filter:blur(10px)}
+.sound-toggle:hover{border-color:#ffd166;color:#ffe2a1}
+.topbar,.battle-head{padding-right:100px}
+
+@media(max-width:1180px){
+ .selection-layout .roster-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .gym-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ .selection-layout .roster-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(100dvh - 300px)}
+ .gym-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .gym-card{height:170px}
+ .league-squad{align-items:flex-start;flex-direction:column;gap:7px}
+ .league-squad .campaign-team{width:100%}
+}
+@media(max-width:650px){
+ #app{padding:10px 9px 14px}
+ .topbar,.battle-head{padding-right:0}
+ .sound-toggle{top:9px;bottom:auto;right:10px;padding:8px 10px}
+ .topbar,.battle-head{padding-right:104px}
+ .selection-layout .roster-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}
+ .selection-actions{align-items:stretch;flex-direction:column}
+ .selection-buttons{display:grid;grid-template-columns:1fr 1fr}
+ .league-hero{align-items:flex-start;flex-direction:column;padding:13px}
+ .league-hero-progress{flex-wrap:wrap}
+ .league-squad .campaign-team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .league-squad .team-mini{flex-direction:column;text-align:center}
+ .league-squad .team-mini svg{width:54px;height:54px}
+ .gym-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .gym-card{height:174px;padding:10px}
+ .gym-card h3{font-size:15px}
+ .gym-card .gym-creatures{font-size:9px!important}
+ .league-finale{align-items:flex-start!important}
+ .battle-shell{height:auto!important;min-height:0!important;max-height:none!important}
+ .arena{height:auto!important;min-height:350px;padding:12px 9px}
+ .battlefield{height:290px!important;min-height:290px!important}
+ .fighter-art{min-height:0;position:relative}
+ .battle-controls{max-height:none!important;min-height:0!important}
+ .battle-log{min-height:66px;font-size:13px!important}
+}
+@media(max-width:390px){
+ .gym-grid{grid-template-columns:1fr 1fr}
+ .gym-card{height:182px}
+ .league-squad .campaign-team{grid-template-columns:1fr}
+ .league-squad .team-mini{flex-direction:row;text-align:left}
+ .selection-layout .mon-card{padding:7px}
+ .selection-layout .mon-card h3{font-size:13px}
+ .selection-layout .mon-art{height:84px}
+ .selection-layout .mon-art svg{width:86px;height:86px}
+}
+@media(max-height:740px) and (min-width:651px){
+ #app{padding-top:6px;padding-bottom:8px}
+ .section-heading{margin:4px 0 9px}
+ .section-heading p{margin-top:3px}
+ .selection-layout .roster-grid{max-height:calc(100dvh - 245px)}
+ .league-hero{padding:10px 14px;margin:3px 0 8px}
+ .league-squad{padding:7px 10px;margin-bottom:8px}
+ .gym-card{height:158px;padding:9px 11px}
+ .gym-grid{gap:7px;margin-bottom:8px}
+ .arena{height:39dvh;min-height:285px}
+ .battle-controls{min-height:170px;max-height:200px}
+}
+
+
+/* Ajuste final de encuadre: nada debe forzar un ancho mayor que la ventana. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+body{min-height:100svh}
+#app{width:100%;max-width:1480px;min-width:0;min-height:100svh;height:auto;margin:0 auto;padding:clamp(8px,1.2svh,14px) clamp(8px,1.35vw,20px) 14px;overflow-x:clip}
+#app>*{min-width:0;max-width:100%}
+img,svg,canvas{max-width:100%}
+.brand{gap:7px;min-width:0;letter-spacing:.04em}
+.brand-mark{flex:0 0 32px;width:32px;height:32px;font-size:20px;background:linear-gradient(145deg,#263e64,#182844);color:#ffe08a;border:1px solid #ffd16670;box-shadow:0 5px 16px #0005}
+.brand-word{display:inline-block;white-space:nowrap;letter-spacing:.045em;color:#f2f5ff;font-size:clamp(15px,1.35vw,19px)}
+.hero h1{font-size:clamp(39px,6.2vw,82px);white-space:nowrap;min-width:0}.hero h1 span{display:inline!important;color:var(--gold)}
+.topbar,.section-heading,.battle-head{min-width:0;max-width:100%}
+.league-finale{text-align:center;justify-content:center!important;align-items:center!important;padding:16px!important}
+.league-finale>div{width:100%;min-width:0}
+.league-finale>button,.league-finale>span{margin-inline:auto}
+.gym-card{height:auto;min-height:clamp(142px,18svh,174px);min-width:0;justify-content:flex-start}
+.gym-card h3{overflow-wrap:anywhere}
+.gym-card .gym-card-status{margin-top:auto}
+.gym-card .btn{margin-top:auto}
+.gym-creatures{display:none!important}
+.battle-shell{width:100%;max-width:1160px;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto;display:block!important}
+.battle-head{margin-bottom:10px;align-items:center}
+.battle-head>div{min-width:0;max-width:100%}
+.arena{width:100%;height:clamp(285px,43svh,425px)!important;min-height:0!important;max-height:none!important;padding:clamp(9px,1.25vw,16px)!important}
+.arena .battlefield{height:calc(100% - 78px)!important;min-height:0!important;gap:clamp(7px,1.6vw,20px)}
+.fighter{min-width:0;min-height:0}
+.fighter-info{width:min(100%,340px);min-width:0;padding:clamp(7px,1vw,12px)}
+.fighter-info h3{overflow-wrap:anywhere}
+.fighter-sub{flex-wrap:wrap;min-width:0;gap:4px 8px}
+.fighter-art{min-height:0;min-width:0;overflow:visible}
+.fighter-art svg{width:min(100%,210px);height:clamp(110px,20svh,185px)}
+.battle-log{min-height:58px;height:auto!important;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.arena .battle-log{height:auto!important;min-height:58px;overflow:visible}
+.battle-controls{width:100%;min-width:0;max-height:none!important;min-height:0!important;grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr);gap:10px;margin-top:9px}
+.control-panel{min-width:0;max-width:100%;padding:clamp(8px,1vw,13px)}
+.move-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.move-btn{min-width:0;max-width:100%;padding:9px;min-height:60px}
+.move-btn>span:first-child{min-width:0;overflow-wrap:anywhere}
+.move-btn strong{overflow-wrap:anywhere}
+.bench-list{grid-template-columns:1fr;min-width:0}
+.bench-btn{min-width:0;max-width:100%;overflow:hidden}
+.bench-btn>span{min-width:0;overflow-wrap:anywhere}
+.bench-btn svg{flex:0 0 42px}
+.fighter.returning .fighter-art svg{animation:monster-return .62s ease-in forwards}
+.fighter.sending-out .fighter-art svg{animation:monster-sendout .82s cubic-bezier(.2,.8,.2,1) both}
+@keyframes monster-return{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(18px) scale(.68)}}
+@keyframes monster-sendout{0%{opacity:0;transform:translateY(28px) scale(.62)}65%{opacity:1;transform:translateY(-7px) scale(1.06)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.battle-fx{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;max-width:90%;white-space:normal}
+.battle-fx strong{font-size:clamp(21px,3vw,34px)}
+.battle-fx small{font-size:clamp(11px,1.2vw,14px);font-weight:1000;letter-spacing:.04em;color:#fff;text-shadow:0 2px 4px #000b}
+@media(max-width:900px){
+ .selection-layout .roster-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:56svh;min-height:0}
+ .gym-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .gym-card{min-height:145px}
+ .battle-controls{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+}
+@media(max-width:650px){
+ #app{padding:8px 8px 12px}
+ .topbar{gap:8px;margin-bottom:12px}
+ .hero h1{font-size:clamp(35px,10vw,58px)}
+ .brand-mark{flex-basis:29px;width:29px;height:29px}
+ .brand-word{font-size:15px}
+ .topbar,.battle-head{padding-right:92px}
+ .selection-layout .roster-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;min-height:0;overflow:visible}
+ .league-hero{align-items:center;text-align:center}
+ .league-hero-copy{width:100%;text-align:center}
+ .league-hero-progress{justify-content:center;flex-wrap:wrap;width:100%}
+ .league-squad{align-items:center;text-align:center}
+ .league-squad-title{width:100%}
+ .league-squad .campaign-team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .league-squad .team-mini{min-width:0;flex-direction:column;justify-content:center;text-align:center;padding:6px 4px}
+ .league-squad .team-mini svg{width:44px;height:44px}
+ .gym-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .gym-card{min-height:150px;padding:10px}
+ .gym-card h3{font-size:15px}
+ .league-finale{align-items:center!important;text-align:center!important}
+ .battle-shell{display:block!important}
+ .battle-head{align-items:flex-start;gap:8px}
+ .battle-head h2{font-size:16px;overflow-wrap:anywhere}
+ .battle-head>div:last-child{width:100%;display:flex;justify-content:flex-start}
+ .arena{height:clamp(295px,49svh,380px)!important;min-height:0!important;padding:9px 7px!important}
+ .arena .battlefield{height:calc(100% - 78px)!important;min-height:0!important;gap:6px}
+ .fighter-info{padding:7px;width:100%}
+ .fighter-info h3{font-size:13px;margin-bottom:4px}
+ .fighter-sub{font-size:10px!important}
+ .hp-number{font-size:10px!important}
+ .fighter-art svg{height:clamp(100px,18svh,145px);width:100%}
+ .battle-log{font-size:12px!important;min-height:58px;padding:9px}
+ .battle-controls{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:7px}
+ .control-panel h3{font-size:12px}
+ .move-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .move-btn{min-height:60px;padding:6px}
+ .move-btn strong{font-size:11px}
+ .move-btn small{font-size:10px!important}
+ .move-power{font-size:12px}
+ .bench-list{grid-template-columns:1fr;gap:4px}
+ .bench-btn{min-height:43px;padding:3px 5px;gap:5px}
+ .bench-btn svg{flex-basis:32px;width:32px;height:32px}
+ .bench-btn strong{font-size:10px}
+ .bench-btn small{font-size:9px!important}
+ .postgame-hero{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+ .battle-controls{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+ .control-panel{padding:6px}
+ .move-btn{min-height:56px}
+ .move-btn small{display:none}
+ .bench-btn svg{flex-basis:28px;width:28px;height:28px}
+ .bench-btn strong{font-size:9px}
+ .fighter-info h3{font-size:12px}
+}
+@media(max-height:700px) and (min-width:651px){
+ #app{padding-top:5px;padding-bottom:7px}
+ .arena{height:40svh!important;min-height:250px!important}
+ .fighter-art svg{height:clamp(100px,17svh,145px)}
+ .battle-controls{gap:7px;margin-top:7px}
+ .move-btn{min-height:54px;padding:7px}
+ .bench-btn{min-height:44px;padding:4px}
+ .bench-btn svg{width:34px;height:34px}
+ .league-hero{padding:9px 12px;margin:3px 0 7px}
+ .league-squad{padding:6px 10px;margin-bottom:7px}
+ .gym-card{min-height:126px;padding:8px}
+ .gym-emblem{width:30px;height:30px;font-size:18px}
+ .gym-card h3{font-size:14px}
+}
+
+
+
+/* Ajuste específico para laptops: aprovechar la altura útil del navegador
+   sin reducir el contenido a una miniatura ni crear desplazamiento horizontal. */
+.gym-card h3,
+.gym-card .gym-type{width:100%;text-align:center}
+.gym-card .gym-emblem{align-self:center}
+@media screen and (min-width:651px) and (max-height:880px){
+  #app{padding:4px clamp(12px,1.45vw,20px) 7px;min-height:100svh}
+  .topbar{margin-bottom:7px;gap:8px}
+  .topbar .muted{font-size:10px!important;line-height:1.15;margin-top:2px!important}
+  .league-hero{padding:7px 13px;margin:0 0 7px;gap:10px;min-height:0}
+  .league-hero h1{font-size:clamp(20px,2.1vw,26px);margin:0 0 2px}
+  .league-hero .eyebrow{font-size:9px!important;margin:0 0 2px!important;letter-spacing:.1em}
+  .league-hero p:not(.eyebrow){font-size:10px;line-height:1.25}
+  .league-hero-progress{gap:4px}
+  .league-hero-progress .progress-dot{width:22px;height:22px;border-radius:7px;font-size:9px}
+  .league-squad{min-height:49px;padding:4px 8px;margin-bottom:7px;gap:8px}
+  .league-squad-title strong{font-size:10px}
+  .league-squad-title .muted{font-size:9px!important}
+  .league-squad .campaign-team{gap:6px}
+  .league-squad .team-mini{padding:3px 6px;gap:5px;border-radius:8px}
+  .league-squad .team-mini svg{width:32px;height:32px}
+  .league-squad .team-mini strong{font-size:10px}
+  .league-squad .team-mini small{font-size:8px!important;line-height:1.15}
+  .gym-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 7px}
+  .gym-card{height:clamp(105px,14.6svh,124px);min-height:0;padding:6px 8px;gap:2px;border-radius:14px}
+  .gym-topline{font-size:8px;letter-spacing:.05em;gap:2px}
+  .gym-state{font-size:8px}
+  .gym-emblem{width:26px;height:26px;font-size:17px;border-radius:8px;margin-top:1px}
+  .gym-card h3{font-size:14px;line-height:1.05;margin:1px 0 0}
+  .gym-card .gym-type{font-size:9px!important;letter-spacing:.06em}
+  .gym-card .btn{min-height:26px;padding:4px 6px;font-size:9px;margin:2px 0 0;border-radius:8px}
+  .gym-card-status{font-size:8px;margin-top:2px}
+  .league-finale{min-height:52px;padding:6px 10px!important;gap:8px!important}
+  .league-finale .eyebrow{font-size:9px!important;margin:0 0 2px!important}
+  .league-finale h2{font-size:15px!important;margin:0 0 2px!important}
+  .league-finale p{font-size:9px!important;line-height:1.2}
+  .league-finale .btn{min-height:29px;padding:6px 10px;font-size:10px}
+
+  /* Selección: cabecera y controles compactos; la lista conserva su scroll. */
+  .section-heading{margin:3px 0 8px;gap:10px;align-items:center}
+  .section-heading h1,.section-heading h2{font-size:clamp(23px,2.5vw,30px)}
+  .section-heading p{font-size:10px;line-height:1.25;margin-top:3px}
+  .section-heading .eyebrow{font-size:9px!important;margin-bottom:3px}
+  .roster-tools{padding:7px 9px;margin-bottom:7px;gap:7px}
+  .roster-tools .field{padding:7px 9px;min-height:32px;font-size:11px}
+  .roster-tools select{min-width:150px}
+  .roster-count{font-size:9px}
+  .selection-layout .roster-grid{max-height:calc(100svh - 205px);min-height:0;gap:7px;padding:2px 4px 5px 2px}
+  .selection-layout .mon-card{padding:7px}
+  .selection-layout .mon-art{height:68px;margin:0}
+  .selection-layout .mon-art svg{width:74px;height:74px}
+  .selection-layout .mon-card h3{font-size:12px;margin:2px 0 4px}
+  .selection-layout .role-tag{font-size:8px!important;margin-bottom:4px}
+  .selection-layout .stat-line{grid-template-columns:42px minmax(0,1fr) 20px;gap:4px;font-size:8px!important;margin:3px 0}
+  .selection-layout .stat-track{height:4px}
+  .selection-layout .card-action{min-height:27px;padding:5px 6px;font-size:9px;margin-top:5px}
+  .selection-actions{padding:6px 8px;margin-top:6px;gap:7px}
+  .selection-chosen-label,.chosen-chip{font-size:9px;padding:4px 6px}
+  .selection-buttons{gap:6px}
+  .selection-buttons .btn{min-height:29px;padding:6px 9px;font-size:10px}
+
+  /* Inicio y combate también se ajustan a la altura visible del laptop. */
+  .hero{min-height:min(480px,calc(100svh - 52px));padding:clamp(18px,2.4vw,30px);gap:16px}
+  .hero h1{font-size:clamp(42px,5.3vw,70px);margin-bottom:12px}
+  .hero-copy>p:not(.eyebrow){font-size:12px;line-height:1.45}
+  .metrics{gap:6px;margin:13px 0 16px}
+  .metric{padding:6px 8px;font-size:9px}
+  .hero-art{min-height:260px}
+  .hero-monster svg{width:clamp(105px,15vw,175px)}
+  .battle-head{margin-bottom:6px}
+  .battle-head h2{font-size:17px}
+  .arena{height:clamp(255px,37svh,330px)!important;min-height:0!important;padding:9px 12px!important}
+  .arena .battlefield{height:calc(100% - 65px)!important;min-height:0!important}
+  .fighter-info{padding:8px 10px}
+  .fighter-info h3{font-size:14px;margin-bottom:4px}
+  .fighter-art svg{height:clamp(100px,17svh,150px)}
+  .battle-log{min-height:44px!important;padding:7px 10px!important;font-size:11px!important;line-height:1.25}
+  .battle-controls{gap:7px;margin-top:7px}
+  .control-panel{padding:7px}
+  .control-panel h3{font-size:11px;margin-bottom:5px}
+  .move-grid{gap:5px}
+  .move-btn{min-height:49px;padding:5px 7px}
+  .move-btn strong{font-size:10px}
+  .move-btn small{font-size:8px!important}
+  .bench-btn{min-height:39px;padding:3px 5px}
+  .bench-btn svg{width:30px;height:30px;flex-basis:30px}
+  .bench-btn strong{font-size:9px}
+  .bench-btn small{font-size:8px!important}
+  .sound-toggle{top:5px;right:8px;padding:6px 9px;font-size:10px}
+}
+@media screen and (min-width:651px) and (max-height:720px){
+  #app{padding-top:2px;padding-bottom:4px}
+  .topbar{margin-bottom:5px}
+  .league-hero{padding:5px 10px;margin-bottom:5px}
+  .league-squad{min-height:43px;padding:3px 7px;margin-bottom:5px}
+  .league-squad .team-mini svg{width:28px;height:28px}
+  .gym-grid{gap:5px;margin-bottom:5px}
+  .gym-card{height:clamp(94px,13.6svh,105px);padding:5px 7px}
+  .gym-emblem{width:22px;height:22px;font-size:15px}
+  .gym-card h3{font-size:12px}
+  .gym-card .gym-type{font-size:8px!important}
+  .league-finale{min-height:46px;padding:4px 8px!important}
+  .selection-layout .roster-grid{max-height:calc(100svh - 185px)}
+  .arena{height:34svh!important;min-height:225px!important}
+  .fighter-art svg{height:clamp(90px,15svh,125px)}
+  .battle-controls{gap:5px;margin-top:5px}
+  .move-btn{min-height:44px;padding:4px 6px}
+}
+
+
+/* MONSTERFIGHT · afinado de esta versión */
+.name-form input:required:invalid:focus{border-color:#ff8798;box-shadow:0 0 0 3px #ff667c22}
+.name-form input:required{min-width:0}
+/* Zona final de selección más grande y legible. */
+.selection-actions{min-height:112px;padding:16px 18px;gap:14px;align-items:center}
+.selection-chosen{gap:9px;flex:1}
+.selection-chosen-label{font-size:14px;margin-right:5px}
+.chosen-chip{min-height:38px;padding:9px 13px;font-size:13px;max-width:210px}
+.selection-buttons{gap:10px}
+.selection-buttons .btn{min-height:46px;padding:12px 17px;font-size:13px}
+/* La ruta de la Liga vuelve a tener aire: nada queda apretado en tarjetas pequeñas. */
+.league-hero{min-height:82px;padding:14px 18px;margin-bottom:11px}
+.league-squad{min-height:66px;padding:9px 12px;margin-bottom:11px}
+.gym-grid{gap:11px;margin-bottom:11px}
+.gym-card{min-height:clamp(145px,19svh,174px);padding:11px 12px;gap:5px}
+.gym-emblem{width:34px;height:34px}
+.gym-card h3{font-size:16px}
+.gym-card .gym-type{font-size:10px!important}
+.gym-card .btn{min-height:33px;font-size:10px}
+.league-finale{min-height:72px;padding:12px 16px!important}
+/* Combate con más espacio sin imponer un ancho ni forzar a salir del viewport. */
+.battle-shell{max-width:1200px}
+.battle-head{margin-bottom:12px}
+.arena{height:clamp(300px,42svh,380px)!important;padding:14px 18px!important}
+.arena .battlefield{height:calc(100% - 82px)!important}
+.battle-log{min-height:62px!important;padding:12px 16px!important;font-size:14px!important}
+.battle-controls{margin-top:12px;gap:12px}
+.control-panel{padding:13px}
+.move-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(78px,1fr));grid-auto-rows:minmax(78px,1fr);gap:9px;min-height:165px;align-items:stretch}
+.move-btn{height:100%;min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;text-align:left}
+.move-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.move-copy strong{font-size:13px;line-height:1.2}
+.move-copy small{font-size:11px!important;line-height:1.2}
+.move-copy .cooldown{display:block;height:2.4em;min-height:2.4em;font-size:10px!important;line-height:1.2;color:#ffe08a;white-space:normal;overflow:hidden}
+.move-copy .cooldown-empty{visibility:hidden}
+.move-power{flex:0 0 34px;text-align:center;font-size:16px}
+.bench-list{gap:8px}
+.bench-btn{min-height:58px}
+@media screen and (min-width:651px){
+  .selection-layout .roster-grid{max-height:calc(100svh - 315px)}
+  .selection-actions{flex-wrap:nowrap}
+  .selection-buttons .btn{min-width:160px}
+  .gym-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .battle-controls{grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr)}
+}
+@media screen and (max-width:900px){
+  .selection-actions{align-items:stretch;flex-direction:column}
+  .selection-chosen{width:100%;justify-content:center}
+  .selection-buttons{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .league-hero{min-height:76px}
+  .gym-card{min-height:150px}
+  .arena{height:clamp(300px,43svh,360px)!important}
+}
+@media screen and (max-width:650px){
+  .selection-actions{padding:13px;min-height:0}
+  .selection-chosen{justify-content:flex-start;flex-wrap:wrap}
+  .chosen-chip{min-height:34px;font-size:12px;padding:7px 9px}
+  .selection-buttons .btn{min-height:43px;padding:10px 8px;font-size:11px}
+  .league-hero{min-height:0;padding:12px}
+  .league-squad{min-height:0}
+  .gym-card{min-height:148px}
+  .battle-controls{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:7px}
+  .move-grid{grid-template-rows:repeat(2,minmax(66px,1fr));grid-auto-rows:minmax(66px,1fr);min-height:140px;gap:6px}
+  .move-btn{min-height:66px;padding:7px}
+  .move-copy strong{font-size:11px}
+  .move-copy small{font-size:9px!important}
+  .move-copy .cooldown{font-size:9px!important;height:2.4em;min-height:2.4em}
+  .move-power{flex-basis:25px;font-size:13px}
+}
+@media screen and (max-height:720px) and (min-width:651px){
+  .selection-actions{min-height:92px;padding:11px 14px}
+  .selection-buttons .btn{min-height:40px}
+  .league-hero{min-height:70px;padding:10px 14px}
+  .league-squad{min-height:57px;padding:7px 10px}
+  .gym-card{min-height:134px;padding:9px}
+  .league-finale{min-height:62px;padding:9px 12px!important}
+  .arena{height:clamp(285px,40svh,330px)!important}
+  .move-grid{min-height:148px;grid-template-rows:repeat(2,minmax(70px,1fr));grid-auto-rows:minmax(70px,1fr)}
+  .move-btn{min-height:70px}
+}
+
+
+/* Revisión de publicación: legibilidad, foco de teclado y adaptación final. */
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid #63e6e2;
+  outline-offset:2px;
+}
+@media screen and (min-width:651px) and (max-height:880px){
+  .topbar .muted{font-size:11px!important}
+  .league-hero .eyebrow{font-size:10px!important}
+  .league-hero p:not(.eyebrow){font-size:11px;line-height:1.3}
+  .league-squad-title strong{font-size:11px}
+  .league-squad-title .muted{font-size:10px!important}
+  .league-squad .team-mini strong{font-size:11px}
+  .league-squad .team-mini small{font-size:9px!important;line-height:1.2}
+  .gym-topline,.gym-state{font-size:9px!important}
+  .gym-card h3{font-size:15px}
+  .gym-card .gym-type{font-size:10px!important}
+  .gym-card .btn{font-size:10px}
+  .gym-card-status{font-size:9px}
+  .league-finale .eyebrow{font-size:10px!important}
+  .league-finale h2{font-size:16px!important}
+  .league-finale p{font-size:10px!important;line-height:1.25}
+  .section-heading p{font-size:11px;line-height:1.3}
+  .section-heading .eyebrow{font-size:10px!important}
+  .roster-count{font-size:10px}
+  .selection-layout .mon-card h3{font-size:13px}
+  .selection-layout .role-tag{font-size:10px!important;letter-spacing:.04em}
+  .selection-layout .stat-line{font-size:10px!important;grid-template-columns:48px minmax(0,1fr) 22px;gap:4px}
+  .selection-layout .card-action{font-size:10px}
+  .selection-chosen-label,.chosen-chip{font-size:10px}
+  .selection-buttons .btn{font-size:11px}
+  .hero-copy>p:not(.eyebrow){font-size:13px;line-height:1.45}
+  .metric{font-size:10px}
+  .battle-head h2{font-size:18px}
+  .fighter-sub{font-size:11px!important}
+  .hp-number{font-size:11px!important}
+  .battle-log{font-size:12px!important;line-height:1.35}
+  .control-panel h3{font-size:12px}
+  .move-copy strong{font-size:12px}
+  .move-copy small{font-size:10px!important}
+  .move-copy .cooldown{font-size:10px!important}
+  .bench-btn strong{font-size:10px}
+  .bench-btn small{font-size:9px!important}
+}
+@media screen and (max-width:650px){
+  .selection-layout .role-tag{font-size:10px!important}
+  .selection-layout .stat-line{font-size:10px!important}
+  .gym-topline,.gym-state{font-size:9px!important}
+  .gym-card .gym-type{font-size:10px!important}
+  .gym-card-status{font-size:9px}
+  .move-copy small,.move-copy .cooldown{font-size:10px!important}
+  .bench-btn small{font-size:9px!important}
+}
+
+
+/* En resoluciones altas, limita el catálogo al espacio que queda tras cabecera y acciones. */
+@media screen and (min-width:901px) and (min-height:881px){
+  .selection-layout .roster-grid{max-height:calc(100svh - 436px);min-height:0}
+}
+@media screen and (min-width:651px) and (max-width:900px) and (min-height:881px){
+  .selection-layout .roster-grid{max-height:calc(100svh - 650px);min-height:0}
+}
+
+
+/* Selección de Monsters: tres filtros compactos y combinables. */
+.roster-tools{
+  display:grid;
+  grid-template-columns:minmax(190px,1.35fr) minmax(145px,.9fr) minmax(145px,.9fr);
+  align-items:center;
+  gap:8px;
+  padding:9px 11px;
+  margin-bottom:9px;
+}
+.roster-tools .field{
+  width:100%;
+  min-width:0;
+  min-height:39px;
+  height:39px;
+  padding:8px 11px;
+  font-size:12px;
+  line-height:1.2;
+}
+.roster-tools select{min-width:0}
+@media(max-width:760px){
+  .roster-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;padding:8px;margin-bottom:8px}
+  .roster-tools #monsterSearch{grid-column:1/-1}
+  .roster-tools .field{min-height:40px;height:40px;font-size:12px}
+}
+@media(max-width:360px){
+  .roster-tools{grid-template-columns:1fr}
+  .roster-tools #monsterSearch{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+
+const TYPE_INFO = {
+  fire:{name:'Fuego',color:'#fb923c',light:'#fed7aa',dark:'#9a3412',symbol:'✦'},
+  water:{name:'Agua',color:'#4da8ff',light:'#bfdbfe',dark:'#1e40af',symbol:'◆'},
+  grass:{name:'Planta',color:'#74d66d',light:'#bbf7d0',dark:'#166534',symbol:'❧'},
+  electric:{name:'Eléctrico',color:'#f5cf45',light:'#fef08a',dark:'#854d0e',symbol:'ϟ'},
+  ice:{name:'Hielo',color:'#72d5cf',light:'#ccfbf1',dark:'#155e75',symbol:'❄'},
+  fighting:{name:'Pelea',color:'#e05280',light:'#fbcfe8',dark:'#9d174d',symbol:'✊'},
+  poison:{name:'Veneno',color:'#b47ad9',light:'#e9d5ff',dark:'#6b21a8',symbol:'◉'},
+  ground:{name:'Tierra',color:'#ca8152',light:'#fed7aa',dark:'#7c2d12',symbol:'⬟'},
+  flying:{name:'Volador',color:'#91a9e9',light:'#dbeafe',dark:'#3730a3',symbol:'≋'},
+  psychic:{name:'Psíquico',color:'#f17891',light:'#fecdd3',dark:'#9f1239',symbol:'◎'},
+  bug:{name:'Insecto',color:'#9acb48',light:'#ecfccb',dark:'#3f6212',symbol:'✿'},
+  dragon:{name:'Dragón',color:'#287bd1',light:'#bfdbfe',dark:'#1e3a8a',symbol:'◈'},
+  dark:{name:'Siniestro',color:'#77758d',light:'#ddd6fe',dark:'#312e81',symbol:'◐'},
+  metal:{name:'Metal',color:'#6b9bad',light:'#dbeafe',dark:'#334155',symbol:'⬡'},
+  fairy:{name:'Hada',color:'#e18adf',light:'#f5d0fe',dark:'#86198f',symbol:'✧'}
+};
+const TYPE_ORDER = Object.keys(TYPE_INFO);
+const MOVE_BOOK = {
+  fire:[['Brasas',20,0],['Carga ígnea',40,1],['Llamarada',80,3],['Colapso infernal',160,5]],
+  water:[['Burbujas',20,0],['Chorro marino',40,1],['Hidrobomba',80,3],['Abismo mareal',160,5]],
+  grass:[['Hojas navaja',20,0],['Semilla explosiva',40,1],['Oleada frondosa',80,3],['Megafloración',160,5]],
+  electric:[['Impactrueno',20,0],['Chispa',40,1],['Rayo',80,3],['Descarga colosal',160,5]],
+  ice:[['Viento helado',20,0],['Rayo glacial',40,1],['Ventisca',80,3],['Aliento criogénico',160,5]],
+  fighting:[['Golpe marcial',20,0],['Karatazo',40,1],['Cuerpo a cuerpo',80,3],['Ráfaga demoledora',160,5]],
+  poison:[['Ácido',20,0],['Bomba viscosa',40,1],['Golpe tóxico',80,3],['Diluvio corrosivo',160,5]],
+  ground:[['Ataque arena',20,0],['Pulso terrestre',40,1],['Terremoto',80,3],['Ruptura continental',160,5]],
+  flying:[['Tornado',20,0],['Golpe aéreo',40,1],['Huracán',80,3],['Picada supersónica',160,5]],
+  psychic:[['Confusión',20,0],['Pulso mental',40,1],['Premonición',80,3],['Ruptura psíquica',160,5]],
+  bug:[['Picadura',20,0],['Infestación',40,1],['Zumbido',80,3],['Corte quitinoso',160,5]],
+  dragon:[['Furia dracónica',20,0],['Garra dracónica',40,1],['Lluvia meteórica',80,3],['Aliento de dragón',160,5]],
+  dark:[['Tormento',20,0],['Golpe bajo',40,1],['Juego sucio',80,3],['Eclipse absoluto',160,5]],
+  metal:[['Puño bala',20,0],['Cañón lumínico',40,1],['Golpe pesado',80,3],['Taladro de titanio',160,5]],
+  fairy:[['Encanto',20,0],['Voz armónica',40,1],['Brillo mágico',80,3],['Embestida astral',160,5]]
+};
+const EFFECT = {
+  fire:{water:.5,grass:2,ice:2,bug:2,dragon:.5,metal:2},
+  water:{fire:2,grass:.5,electric:.5,ground:2,dragon:.5},
+  grass:{fire:.5,water:2,ice:.5,poison:.5,ground:2,flying:.5,bug:.5},
+  electric:{water:2,ground:.5,flying:2},
+  ice:{fire:.5,water:.5,fighting:.5,flying:2,dragon:2,metal:.5},
+  fighting:{psychic:.5,dark:2},
+  poison:{ground:.5,psychic:.5,dark:.5,fairy:2},
+  ground:{fire:2,grass:.5,electric:2,poison:2,bug:.5,metal:2},
+  flying:{electric:.5,fighting:2,bug:2},
+  psychic:{fighting:2,poison:2,dark:.5},
+  bug:{grass:2,flying:.5,psychic:2},
+  dragon:{electric:2,ice:.5,fairy:.5},
+  dark:{fighting:.5,psychic:2,fairy:.5},
+  metal:{ice:2,fairy:2},
+  fairy:{poison:.5,dragon:2,dark:2,metal:.5}
+};
+const NAMES = {
+  fire:['Brasflare','Magmuro','Incinigal'],
+  water:['Maridraco','Tortumar','Medusor'],
+  grass:['Muskarb','Bramboso','Sylvarak'],
+  electric:['Voltigre','Electauro','Raitron'],
+  ice:['Glaciogre','Nivor','Duglacio'],
+  fighting:['Pugilobo','Crustapug','Girobox'],
+  poison:['Escorvex','Mucorok','Serpoxin'],
+  ground:['Dunarco','Gravol','Terradillo'],
+  flying:['Alacrow','Noctibúho','Briságuila'],
+  psychic:['Mentria','Prismuro','Oracubo'],
+  bug:['Lanceta','Alaseda','Zikario'],
+  dragon:['Dracinder','Nimbryu','Garvyr'],
+  dark:['Umbrazor','Umbragel','Nixara'],
+  metal:['Ferravolt','Titanox','Aceroide'],
+  fairy:['Auralis','Pixora','Celestilo']
+};
+// Los tres perfiles conservan su especialidad, pero cada especie tiene
+// pequeñas variaciones propias. Ataque + Defensa + Velocidad siempre = 300.
+function makeStats(typeIndex, profileIndex){
+  // Cada perfil conserva una estadística dominante (146–150),
+  // una moderada y una baja. Las tres siempre suman exactamente 300.
+  if(profileIndex===0){
+    const attack=146+((typeIndex*3+1)%5);        // principal: 146–150
+    const defense=48+((typeIndex*5+2)%9);        // baja: 48–56
+    return {attack,defense,speed:300-attack-defense,role:'Ofensivo',hint:'Ataque dominante'};
+  }
+  if(profileIndex===1){
+    const defense=146+((typeIndex*2+2)%5);      // principal: 146–150
+    const attack=96+((typeIndex*7+1)%9);         // moderada: 96–104
+    return {attack,defense,speed:300-attack-defense,role:'Defensivo',hint:'Defensa dominante'};
+  }
+  const speed=146+((typeIndex*3+4)%5);           // principal: 146–150
+  const defense=96+((typeIndex*5+2)%9);          // moderada: 96–104
+  return {attack:300-speed-defense,defense,speed,role:'Veloz',hint:'Velocidad dominante'};
+}
+const MONSTERS = [];
+TYPE_ORDER.forEach((type,typeIndex)=>{
+  NAMES[type].forEach((name,i)=>MONSTERS.push({id:`${type}-${i}`,name,type,...makeStats(typeIndex,i)}));
+});
+const MON_BY_ID = Object.fromEntries(MONSTERS.map(m=>[m.id,m]));
+
+const GYMS = [
+  {leader:'Natane',title:'Jardín Esmeralda',type:'grass',team:['grass-1'],quote:'La paciencia hace crecer la fuerza.'},
+  {leader:'Shiba',title:'Dojo del Impacto',type:'fighting',team:['fighting-2'],quote:'Cada movimiento tiene su momento.'},
+  {leader:'Ortiga',title:'Santuario Brillante',type:'fairy',team:['fairy-0'],quote:'La elegancia también puede ser poderosa.'},
+  {leader:'Kyou',title:'Cámara Corrosiva',type:'poison',team:['poison-1','poison-2'],quote:'No subestimes lo que se oculta.'},
+  {leader:'Hayato',title:'Cumbre del Viento',type:'flying',team:['flying-0','flying-1'],quote:'La velocidad decide el rumbo.'},
+  {leader:'Natsume',title:'Torre Mental',type:'psychic',team:['psychic-0','psychic-1','psychic-2'],quote:'Anticiparse es la mitad de la victoria.'},
+  {leader:'Grusha',title:'Bastión Glacial',type:'ice',team:['ice-0','ice-1','ice-2'],quote:'Mantén la calma incluso bajo presión.'},
+  {leader:'Aaron',title:'Colmena Suprema',type:'bug',team:['bug-0','bug-1','bug-2'],quote:'La unión de fuerzas puede con todo.'}
+];
+const CHAMPION = {leader:'Red',title:'La Cima de la Liga',type:'dark',team:['dark-0','metal-1','dragon-0'],quote:'Has llegado lejos. Ahora demuéstralo.'};
+
+const state = {
+  screen:'title',playerName:'',selected:[],playerTeam:[],gymWins:0,currentGym:0,
+  isChampion:false,mode:'campaign',battle:null,lastResult:null,defenseStreak:0,
+  bestDefense:readBest(),previousFailedTeam:[],filter:'all',classFilter:'all',query:'',toastTimer:null,soundOn:true,audioCtx:null,
+  musicTimer:null,musicGain:null
+};
+const app=document.getElementById('app');
+
+function readBest(){try{return Number(localStorage.getItem('monsterfight-best')||0)}catch(e){return 0}}
+function saveBest(value){try{localStorage.setItem('monsterfight-best',String(value))}catch(e){}}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mult(type,defType){return EFFECT[type]?.[defType]??1}
+function effectText(v){return v===2?'¡Es súper eficaz!':v===.5?'No es muy eficaz…':'Daño normal.'}
+function hpClass(p){return p<=25?'low':p<=55?'mid':''}
+function cloneMonster(id){const m=MON_BY_ID[id];return {...m,hp:300,readyAt:[1,1,1,1]}}
+function restoreTeam(team){team.forEach(m=>{m.hp=300;m.readyAt=[1,1,1,1]})}
+function currentPlayer(){return state.battle?.playerTeam[state.battle.playerActive]}
+function currentEnemy(){return state.battle?.enemyTeam[state.battle.enemyActive]}
+function notify(message){const old=document.querySelector('.toast');if(old)old.remove();const el=document.createElement('div');el.className='toast';el.textContent=message;document.body.appendChild(el);clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.remove(),2300)}
+function playSfx(kind='select'){
+  if(!state.soundOn)return;
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    if(!state.audioCtx)state.audioCtx=new AudioCtx();
+    const ctx=state.audioCtx;
+    if(ctx.state==='suspended')ctx.resume();
+    const now=ctx.currentTime;
+    const presets={select:[520,760],random:[390,590,790],attack:[220,420,680],hit:[150,95],switch:[420,620],faint:[190,130,85],win:[523,659,784],lose:[330,247]};
+    const notes=presets[kind]||presets.select;
+    notes.forEach((freq,i)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type=(kind==='hit'||kind==='faint')?'sawtooth':'triangle';
+      osc.frequency.setValueAtTime(freq,now+i*.075);
+      if(kind==='attack')osc.frequency.exponentialRampToValueAtTime(freq*1.55,now+i*.075+.16);
+      gain.gain.setValueAtTime(.0001,now+i*.075);
+      gain.gain.exponentialRampToValueAtTime(kind==='hit'?.075:.055,now+i*.075+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+i*.075+(kind==='hit'?.19:.25));
+      osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.075);osc.stop(now+i*.075+.28);
+    });
+  }catch(e){/* Audio opcional: el juego sigue funcionando sin sonido. */}
+}
+function getAudioContext(){
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return null;
+  if(!state.audioCtx)state.audioCtx=new AudioCtx();
+  if(state.audioCtx.state==='suspended')state.audioCtx.resume();
+  return state.audioCtx;
+}
+function scheduleMusicTone(ctx,frequency,start,duration,wave='triangle',volume=.08){
+  if(!frequency||!state.musicGain)return;
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=wave;osc.frequency.setValueAtTime(frequency,start);
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.linearRampToValueAtTime(volume,start+.018);
+  gain.gain.setTargetAtTime(.0001,start+Math.max(.04,duration-.045),.035);
+  osc.connect(gain);gain.connect(state.musicGain);
+  osc.start(start);osc.stop(start+duration+.08);
+}
+function scheduleBattleMusic(){
+  const ctx=state.audioCtx;
+  if(!ctx||!state.soundOn||state.screen!=='battle'||!state.musicGain)return;
+  const start=ctx.currentTime+.08,step=.205,loopLength=step*32;
+  // Tema original de batalla: riff heroico electrónico con bajo, acordes y percusión sintética.
+  const melody=[659,0,494,587,659,784,740,659,587,0,494,587,659,0,880,784,
+                740,0,587,659,740,880,784,740,659,587,494,587,659,0,784,659];
+  const bass=[82.41,82.41,98,110,73.42,73.42,87.31,98];
+  const chords=[[164.81,196,246.94],[130.81,164.81,196],[146.83,185,220],[123.47,155.56,185]];
+  melody.forEach((freq,i)=>{
+    const t=start+i*step;
+    if(freq){scheduleMusicTone(ctx,freq,t,.17,'triangle',.105);if(i%4===0)scheduleMusicTone(ctx,freq/2,t,.19,'sine',.035)}
+    if(i%4===0){
+      const b=bass[(i/4)%bass.length];scheduleMusicTone(ctx,b,t,.72,'sawtooth',.095);
+      // Golpe grave corto para marcar el pulso.
+      scheduleMusicTone(ctx,115,t,.12,'sine',.11);
+    }
+    if(i%8===0){
+      const chord=chords[(i/8)%chords.length];
+      chord.forEach((n,j)=>scheduleMusicTone(ctx,n,t,.78,'triangle',j===0?.028:.021));
+    }
+  });
+  state.musicTimer=setTimeout(()=>{state.musicTimer=null;scheduleBattleMusic()},loopLength*1000-35);
+}
+function startBattleMusic(){
+  if(!state.soundOn||state.screen!=='battle'||state.musicTimer)return;
+  const ctx=getAudioContext();if(!ctx)return;
+  if(!state.musicGain){state.musicGain=ctx.createGain();state.musicGain.gain.value=.0001;state.musicGain.connect(ctx.destination)}
+  const now=ctx.currentTime;
+  state.musicGain.gain.cancelScheduledValues(now);
+  state.musicGain.gain.setTargetAtTime(.58,now,.22);
+  scheduleBattleMusic();
+}
+function stopBattleMusic(){
+  if(state.musicTimer){clearTimeout(state.musicTimer);state.musicTimer=null;}
+  if(state.musicGain&&state.audioCtx){const now=state.audioCtx.currentTime;state.musicGain.gain.cancelScheduledValues(now);state.musicGain.gain.setTargetAtTime(.0001,now,.09)}
+}
+function syncSoundButton(){
+  let button=document.getElementById('soundToggle');
+  if(!button){button=document.createElement('button');button.id='soundToggle';button.className='sound-toggle';button.type='button';button.addEventListener('click',()=>{
+    state.soundOn=!state.soundOn;
+    button.textContent=state.soundOn?'🔊 Sonido':'🔇 Silencio';
+    button.setAttribute('aria-pressed',String(state.soundOn));
+    if(state.soundOn){if(state.screen==='battle')startBattleMusic();else playSfx('select')}
+    else stopBattleMusic();
+  });document.body.appendChild(button)}
+  button.textContent=state.soundOn?'🔊 Sonido':'🔇 Silencio';button.setAttribute('aria-pressed',String(state.soundOn));
+}
+
+function spriteSvg(mon,extraClass=''){
+  const palette={
+    fire:['#fb773d','#ffd06d','#872d27'],water:['#39a9e8','#b3efff','#16517d'],grass:['#72be5a','#d7f39a','#285333'],electric:['#e9c943','#fff4a2','#76510e'],ice:['#7bcbd5','#edffff','#2c687d'],fighting:['#d85a78','#ffc0a8','#692b43'],poison:['#a66ac8','#e7b6ed','#513064'],ground:['#bd8150','#f0c58b','#68412c'],flying:['#829de0','#e6edff','#354b86'],psychic:['#c875a5','#f9d6f4','#643b70'],bug:['#8ebd45','#e8ffae','#405d20'],dragon:['#347bc5','#c0e2ff','#173b6d'],dark:['#66657c','#c7c2e1','#25283f'],metal:['#6d9baa','#e1f3fa','#344b57'],fairy:['#dc8bd4','#ffe7fa','#743d78']
+  };
+  const [body,shine,shade]=palette[mon.type], i=Number(mon.id.split('-').pop())||0;
+  const uid=mon.id.replace(/[^a-z0-9]/gi,'');
+  const designs={
+    fire:[
+      `<path d="M25 72 Q20 48 48 42 L77 47 Q96 58 83 82 L61 94 L34 89Z" fill="${body}"/><path d="M27 66 Q8 48 18 35 Q28 46 35 48" fill="none" stroke="${shine}" stroke-width="10" stroke-linecap="round"/><path d="M83 71 Q111 71 112 48 Q128 63 107 87 L87 88Z" fill="${shine}"/><path d="M42 47 L37 23 L55 39 L64 13 L73 40 L88 27 L82 51Z" fill="${shine}"/><path d="M37 85 L30 105 M72 88 L74 105" stroke="${shade}" stroke-width="9" stroke-linecap="round"/>`,
+      `<path d="M19 76 Q17 49 42 45 L74 42 Q103 46 104 75 L86 94 L37 96Z" fill="${body}"/><path d="M42 47 Q39 14 69 12 Q96 17 91 50Z" fill="${shade}" stroke="${shine}" stroke-width="5"/><path d="M51 39 Q64 8 77 35 Q69 50 51 39Z" fill="${shine}"/><path d="M28 79 L15 91 L29 98 M92 79 L108 91 L94 99" stroke="${shade}" stroke-width="8" stroke-linecap="round"/><path d="M60 46 Q47 31 60 18 Q62 31 76 30 Q82 16 89 9 Q88 34 101 39" fill="${shine}"/>`,
+      `<path d="M39 85 Q28 57 46 44 L72 34 Q95 40 91 69 L78 91Z" fill="${body}"/><path d="M47 45 L29 16 L56 31 L64 6 L76 32 L100 18 L86 51Z" fill="${shine}"/><path d="M87 60 Q115 48 119 66 Q105 77 89 76Z" fill="${body}" stroke="${shade}" stroke-width="4"/><path d="M47 83 L39 104 M74 85 L80 103" stroke="${shade}" stroke-width="8" stroke-linecap="round"/><path d="M34 65 Q15 59 13 43" stroke="${shine}" stroke-width="6" fill="none" stroke-linecap="round"/>`
+    ],
+    water:[
+      `<path d="M20 66 Q36 34 77 43 Q102 49 96 70 Q75 96 38 87Z" fill="${body}"/><path d="M90 64 L119 42 L111 72 L124 93 L91 82Z" fill="${shine}"/><path d="M40 47 Q31 22 48 15 Q69 24 64 47Z" fill="${shine}"/><path d="M51 81 Q35 104 23 97 Q29 79 44 70Z" fill="${shine}"/><path d="M26 66 Q9 55 6 72 Q17 87 31 81Z" fill="${body}" stroke="${shade}" stroke-width="3"/>`,
+      `<path d="M23 71 Q21 46 49 41 L79 46 Q104 59 89 85 L48 98Z" fill="${body}"/><path d="M36 55 Q55 32 83 53 L88 80 Q60 101 34 78Z" fill="${shade}" stroke="${shine}" stroke-width="5"/><path d="M43 57 L59 45 L75 57 L70 78 L50 81Z" fill="${shine}"/><path d="M27 76 L12 90 L31 96 M83 78 L99 91 L84 99" stroke="${shade}" stroke-width="8" stroke-linecap="round"/><path d="M87 56 Q109 46 117 60 L99 75Z" fill="${shine}"/>`,
+      `<path d="M62 29 C29 47 24 70 39 81 Q62 103 85 81 C101 64 91 44 62 29Z" fill="${body}"/><path d="M61 30 Q42 13 52 4 Q69 12 71 29 M70 30 Q91 7 101 17 Q93 35 79 41" fill="${shine}" stroke="${shade}" stroke-width="3"/><path d="M42 79 Q29 103 42 111 M57 86 Q49 112 59 117 M77 84 Q88 107 78 115 M89 76 Q107 94 99 108" stroke="${shine}" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="61" cy="69" r="20" fill="${shade}" opacity=".25"/>`
+    ],
+    grass:[
+      `<path d="M23 69 Q28 42 61 47 Q87 45 94 70 L82 90 L34 91Z" fill="${body}"/><path d="M38 48 Q14 20 24 7 Q51 15 55 43Z M66 45 Q69 12 91 10 Q100 33 75 53Z" fill="${shine}" stroke="${shade}" stroke-width="3"/><path d="M38 82 L31 106 M76 84 L83 105" stroke="${shade}" stroke-width="8" stroke-linecap="round"/><path d="M90 73 Q112 64 119 80 Q103 93 88 87Z" fill="${shine}"/>`,
+      `<path d="M19 77 Q18 48 48 42 L82 43 Q105 61 92 86 Q54 103 28 91Z" fill="${body}"/><path d="M28 60 Q21 28 48 26 Q73 34 67 60Z" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M49 45 Q68 17 92 31 Q96 54 70 64Z" fill="${body}" stroke="${shade}" stroke-width="4"/><path d="M41 66 Q58 48 78 66" fill="none" stroke="${shine}" stroke-width="7"/><path d="M30 88 L20 106 M83 88 L94 105" stroke="${shade}" stroke-width="8" stroke-linecap="round"/>`,
+      `<path d="M37 89 L30 67 L41 44 L63 31 L81 45 L89 69 L74 94Z" fill="${body}"/><path d="M46 42 L36 10 L58 29 L69 3 L77 34 L100 16 L85 50Z" fill="${shine}"/><path d="M79 75 Q111 83 116 104 Q91 108 75 92Z" fill="${body}" stroke="${shade}" stroke-width="4"/><path d="M44 88 L40 108 M72 88 L79 108" stroke="${shade}" stroke-width="8" stroke-linecap="round"/>`
+    ],
+    electric:[
+      `<path d="M23 70 Q22 44 48 43 L77 48 Q95 63 82 86 L43 93Z" fill="${body}"/><path d="M34 50 L29 19 L50 38 L62 11 L74 40 L91 22 L84 54Z" fill="${shine}"/><path d="M83 74 Q112 59 118 76 Q108 91 88 89Z" fill="none" stroke="${shine}" stroke-width="8" stroke-linecap="round"/><path d="M39 84 L30 106 M74 87 L81 105" stroke="${shade}" stroke-width="8" stroke-linecap="round"/>`,
+      `<path d="M20 65 Q30 39 57 47 L89 59 L91 85 Q57 99 29 84Z" fill="${body}"/><path d="M38 48 Q21 20 13 26 Q15 48 38 59 M74 49 Q98 18 111 30 Q103 52 83 61" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M41 59 L51 43 L62 59 L72 43 L82 61" stroke="${shine}" stroke-width="6" fill="none"/><path d="M28 81 L17 101 M79 84 L90 103" stroke="${shade}" stroke-width="8" stroke-linecap="round"/>`,
+      `<ellipse cx="61" cy="75" rx="34" ry="25" fill="${body}"/><path d="M35 55 L28 29 L48 43 L56 14 L70 43 L88 29 L83 59Z" fill="${shine}"/><path d="M87 79 L116 61 L102 86 L119 96 L89 99Z" fill="${shine}" stroke="${shade}" stroke-width="3"/><circle cx="36" cy="84" r="12" fill="${shade}"/><circle cx="86" cy="84" r="12" fill="${shade}"/><path d="M44 91 L38 108 M76 91 L83 108" stroke="${shade}" stroke-width="7" stroke-linecap="round"/>`
+    ],
+    ice:[
+      `<path d="M22 72 Q19 46 51 42 L79 48 Q100 68 82 91 L42 96Z" fill="${body}"/><path d="M35 49 L24 15 L48 33 L59 3 L72 33 L97 11 L84 52Z" fill="${shine}"/><path d="M34 77 Q14 82 13 101 M77 82 Q95 90 99 105" stroke="${shade}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M46 78 Q62 98 76 76" stroke="${shine}" stroke-width="7" fill="none"/>`,
+      `<path d="M32 84 Q15 58 35 43 L62 33 L89 49 L88 83 L63 99Z" fill="${body}"/><path d="M39 45 L27 16 L49 27 L59 6 L71 30 L91 15 L83 50Z" fill="${shine}"/><path d="M40 88 L26 100 M81 87 L98 101" stroke="${shade}" stroke-width="8" stroke-linecap="round"/><path d="M50 57 L61 72 L73 57" fill="none" stroke="${shade}" stroke-width="5"/>`,
+      `<path d="M18 76 Q27 44 59 47 Q91 46 105 71 Q88 96 48 93Z" fill="${body}"/><path d="M31 54 Q20 22 41 15 Q60 22 56 51Z M64 49 Q74 15 94 22 Q100 42 79 58Z" fill="${shine}" stroke="${shade}" stroke-width="3"/><path d="M22 84 Q9 100 25 108 M89 84 Q111 99 103 110" stroke="${shade}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M28 72 L9 62 M95 71 L117 59" stroke="${shine}" stroke-width="6" stroke-linecap="round"/>`
+    ],
+    fighting:[
+      `<path d="M31 79 Q17 54 42 43 L77 42 Q97 52 88 82 L63 95 L39 91Z" fill="${body}"/><path d="M38 48 L25 22 L49 34 L58 9 L73 36 L91 23 L84 54Z" fill="${shine}"/><path d="M31 62 L10 58 L5 76 L31 83 M84 62 L107 55 L119 71 L92 84" fill="${body}" stroke="${shade}" stroke-width="5"/><path d="M43 86 L37 107 M72 87 L78 107" stroke="${shade}" stroke-width="9" stroke-linecap="round"/>`,
+      `<ellipse cx="61" cy="71" rx="32" ry="25" fill="${body}"/><path d="M38 57 L22 32 L51 42 L61 16 L72 42 L101 32 L84 61Z" fill="${shine}"/><path d="M37 67 L10 54 L4 76 L29 85 M84 67 L111 54 L119 77 L93 86" fill="${body}" stroke="${shade}" stroke-width="6"/><circle cx="13" cy="76" r="11" fill="${shine}" stroke="${shade}" stroke-width="3"/><circle cx="109" cy="76" r="11" fill="${shine}" stroke="${shade}" stroke-width="3"/><path d="M47 90 L41 108 M75 90 L82 108" stroke="${shade}" stroke-width="8"/>`,
+      `<path d="M35 82 Q24 50 48 40 L77 42 Q98 58 82 88Z" fill="${body}"/><path d="M40 47 L30 18 L55 35 L67 9 L78 37 L96 22 L88 55Z" fill="${shine}"/><path d="M82 69 Q110 47 118 65 Q111 86 90 86Z" fill="${body}" stroke="${shade}" stroke-width="4"/><path d="M45 87 L36 106 M76 88 L84 106" stroke="${shade}" stroke-width="8" stroke-linecap="round"/><path d="M23 62 L7 44 M94 60 L114 42" stroke="${shine}" stroke-width="6" stroke-linecap="round"/>`
+    ],
+    poison:[
+      `<ellipse cx="58" cy="72" rx="29" ry="20" fill="${body}"/><path d="M78 76 Q108 75 112 96 Q91 101 79 87Z" fill="${shade}"/><path d="M37 64 Q17 47 29 30 Q47 41 49 59 M66 54 Q74 23 91 25 Q99 45 78 62" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M33 77 L12 83 L19 98 L39 91" fill="${body}" stroke="${shade}" stroke-width="4"/><circle cx="106" cy="49" r="8" fill="${shine}"/>`,
+      `<path d="M22 76 Q18 45 48 42 Q77 30 96 53 Q110 78 82 94 Q47 105 22 76Z" fill="${body}"/><path d="M35 46 Q21 22 40 13 Q58 20 53 44 M70 43 Q85 14 103 25 Q104 44 82 55" fill="${shine}"/><circle cx="36" cy="65" r="6" fill="${shine}"/><circle cx="86" cy="72" r="9" fill="${shade}"/><circle cx="104" cy="52" r="6" fill="${shine}"/><path d="M42 91 Q59 104 77 91" stroke="${shade}" stroke-width="5" fill="none"/>`,
+      `<path d="M47 94 Q24 80 38 59 Q25 40 49 32 Q50 9 69 11 Q90 17 81 39 Q106 52 88 75 Q80 94 47 94Z" fill="${body}"/><path d="M49 36 L36 9 L59 24 L70 2 L80 28 L99 14 L84 45Z" fill="${shine}"/><path d="M84 70 Q103 63 116 48" stroke="${shine}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M52 88 L46 108 M75 88 L81 108" stroke="${shade}" stroke-width="7" stroke-linecap="round"/>`
+    ],
+    ground:[
+      `<path d="M21 72 Q22 45 52 42 L85 54 Q98 75 77 91 L40 95Z" fill="${body}"/><path d="M35 49 L26 23 L48 33 L59 9 L72 35 L90 22 L83 55Z" fill="${shine}"/><path d="M34 83 L20 96 L38 102 M77 84 L93 97 L79 103" fill="${shade}"/><path d="M91 69 L113 55 L105 83Z" fill="${shade}"/>`,
+      `<path d="M20 82 L24 53 L46 34 L82 37 L103 61 L91 91 L40 101Z" fill="${body}"/><path d="M39 48 L49 17 L64 38 L79 11 L86 49Z" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M38 58 L61 43 L86 58 L78 84 L48 86Z" fill="${shade}" opacity=".8" stroke="${shine}" stroke-width="3"/><path d="M40 91 L33 109 M81 90 L91 108" stroke="${shade}" stroke-width="10" stroke-linecap="round"/>`,
+      `<path d="M35 85 Q21 59 44 42 L72 42 Q94 58 83 84 L62 99Z" fill="${body}"/><path d="M41 48 L26 26 L52 35 L66 12 L75 40 L98 27 L84 57Z" fill="${shine}"/><path d="M80 74 Q109 71 119 89 L95 100 L80 88Z" fill="${shade}"/><path d="M45 87 L40 108 M73 88 L80 108" stroke="${shade}" stroke-width="9" stroke-linecap="round"/><path d="M39 64 L15 68 L23 83 L42 79" fill="${body}" stroke="${shade}" stroke-width="4"/>`
+    ],
+    flying:[
+      `<path d="M41 75 Q42 45 66 43 Q91 44 88 72 L71 91 L51 89Z" fill="${body}"/><path d="M52 57 Q3 17 7 42 Q24 70 55 75Z M75 57 Q115 7 121 34 Q105 66 78 76Z" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M62 47 L48 22 L64 31 L76 12 L81 47Z" fill="${shade}"/><path d="M84 72 L112 81 L89 92Z" fill="${shine}"/><path d="M55 86 L49 104 M73 86 L79 104" stroke="${shade}" stroke-width="5"/>`,
+      `<path d="M29 81 Q20 49 50 39 L74 40 Q99 57 88 85 L58 98Z" fill="${body}"/><path d="M47 47 Q20 5 33 11 Q58 18 63 45 M73 45 Q90 4 105 16 Q108 33 83 56" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M40 40 L47 18 L59 38 M70 38 L84 17 L89 43" fill="${shade}" stroke="${shine}" stroke-width="3"/><path d="M48 90 L43 107 M73 91 L80 107" stroke="${shade}" stroke-width="7"/>`,
+      `<path d="M40 85 Q31 54 54 42 Q78 37 91 63 L80 91Z" fill="${body}"/><path d="M53 55 Q20 25 8 37 Q20 69 54 75 M81 54 Q110 23 121 35 Q112 69 83 76" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M55 43 L64 13 L73 44Z" fill="${shade}"/><path d="M84 70 L116 67 L94 88Z" fill="${shine}"/><path d="M50 88 L42 106 M75 88 L83 107" stroke="${shade}" stroke-width="7"/>`
+    ],
+    psychic:[
+      `<path d="M28 78 Q20 49 47 42 L78 43 Q101 60 84 86 L54 98Z" fill="${body}"/><path d="M39 51 Q23 19 45 10 Q61 18 58 48 M70 48 Q77 14 99 22 Q102 42 81 57" fill="${shine}"/><path d="M56 19 L61 4 L67 20" fill="${shade}"/><circle cx="62" cy="70" r="16" fill="${shade}"/><ellipse cx="62" cy="70" rx="7" ry="11" fill="${shine}"/>`,
+      `<circle cx="62" cy="68" r="36" fill="${body}"/><path d="M34 51 L22 29 L45 38 L61 10 L76 38 L99 29 L88 54Z" fill="${shine}"/><path d="M28 74 Q6 81 12 101 L39 86 M95 74 Q117 80 110 100 L84 86" stroke="${body}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M46 66 Q62 52 78 66 Q62 86 46 66Z" fill="${shade}"/><circle cx="62" cy="68" r="5" fill="${shine}"/>`,
+      `<path d="M34 84 Q23 58 45 43 L71 37 Q95 48 88 77 L68 96Z" fill="${body}"/><path d="M40 49 L24 21 L52 34 L62 7 L77 36 L101 23 L84 55Z" fill="${shine}"/><path d="M30 72 Q8 61 14 46 M87 72 Q111 61 107 43" stroke="${shade}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M54 74 Q62 86 72 74" fill="none" stroke="${shade}" stroke-width="4"/>`
+    ],
+    bug:[
+      `<path d="M45 48 Q24 39 26 70 L39 91 L61 79 L83 91 L96 68 Q99 41 76 48Z" fill="${body}"/><path d="M54 48 Q40 10 22 16 Q20 40 48 57 M72 48 Q85 7 105 17 Q106 41 78 57" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M61 42 L61 93 M44 58 L22 51 M80 58 L101 51" stroke="${shade}" stroke-width="4"/><path d="M48 44 L40 23 M74 43 L84 22" stroke="${shade}" stroke-width="4"/>`,
+      `<ellipse cx="61" cy="72" rx="15" ry="28" fill="${body}"/><path d="M54 59 Q10 17 15 52 Q26 79 52 78Z M68 59 Q111 14 110 51 Q99 79 70 78Z" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M53 50 L47 28 M69 50 L77 28" stroke="${shade}" stroke-width="4"/><path d="M49 86 L29 103 M73 86 L92 103 M48 69 L25 78 M75 69 L99 78" stroke="${shade}" stroke-width="4" stroke-linecap="round"/>`,
+      `<path d="M49 54 Q25 35 18 54 L43 79 L62 72 L82 79 L106 53 Q95 33 73 54Z" fill="${body}"/><path d="M57 49 Q44 14 56 8 Q73 20 66 51 M68 49 Q81 11 93 18 Q94 39 77 57" fill="${shine}" stroke="${shade}" stroke-width="3"/><path d="M48 75 L27 104 M62 76 L61 111 M76 75 L98 104" stroke="${shade}" stroke-width="5"/><path d="M52 41 L39 27 M73 41 L87 27" stroke="${shade}" stroke-width="4"/>`
+    ],
+    dragon:[
+      `<path d="M28 76 Q24 49 52 43 L80 47 Q96 65 80 89 L49 98Z" fill="${body}"/><path d="M42 51 L28 14 L54 35 L65 5 L76 36 L101 16 L86 57Z" fill="${shine}"/><path d="M37 58 Q3 33 10 66 Q24 88 43 81 M78 57 Q115 27 117 62 Q103 88 81 82" fill="${shade}" stroke="${shine}" stroke-width="4"/><path d="M82 76 Q108 86 118 103" stroke="${body}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M46 89 L42 107 M72 89 L79 107" stroke="${shade}" stroke-width="8"/>`,
+      `<path d="M15 74 Q29 44 61 50 Q91 57 106 41 Q120 29 118 46 Q101 82 71 83 Q43 98 15 74Z" fill="${body}"/><path d="M40 58 Q19 25 32 17 Q54 27 59 54 M72 54 Q85 21 103 25 Q103 46 83 63" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M96 45 L119 28 L111 55Z" fill="${shine}"/><path d="M30 77 L19 98 M53 82 L46 104 M83 69 L90 93" stroke="${shade}" stroke-width="6"/>`,
+      `<path d="M34 82 Q21 53 47 40 L78 40 Q101 57 87 86 L62 97Z" fill="${body}"/><path d="M42 46 L24 18 L54 33 L66 4 L78 36 L103 18 L88 52Z" fill="${shine}"/><path d="M44 57 Q11 19 8 42 Q14 72 48 79 M79 57 Q111 13 120 38 Q113 73 82 80" fill="${body}" stroke="${shade}" stroke-width="4"/><path d="M85 77 L116 93 L95 99Z" fill="${shine}"/><path d="M47 88 L42 108 M72 88 L79 108" stroke="${shade}" stroke-width="8"/>`
+    ],
+    dark:[
+      `<path d="M22 75 Q20 48 48 43 L78 49 Q98 68 81 89 L42 94Z" fill="${body}"/><path d="M37 49 L25 14 L52 35 L64 9 L76 37 L98 18 L86 54Z" fill="${shade}"/><path d="M82 73 Q114 62 119 79 Q100 96 81 88Z" fill="${body}"/><path d="M39 87 L30 107 M75 87 L84 107" stroke="${shade}" stroke-width="9"/><path d="M49 69 L57 69 M69 69 L77 69" stroke="${shine}" stroke-width="5"/>`,
+      `<path d="M30 88 Q15 62 38 41 Q61 18 85 42 Q105 66 84 89 Q57 107 30 88Z" fill="${body}"/><path d="M35 48 Q27 11 49 12 Q64 22 57 49 M72 48 Q80 9 101 20 Q103 41 84 57" fill="${shade}" stroke="${shine}" stroke-width="3"/><path d="M35 64 Q16 57 16 81 Q28 94 44 86 M82 65 Q108 55 109 78 Q96 97 78 86" fill="${body}"/><circle cx="49" cy="67" r="5" fill="${shine}"/><circle cx="74" cy="67" r="5" fill="${shine}"/>`,
+      `<path d="M40 85 Q22 59 44 41 L76 39 Q98 55 87 84 L65 98Z" fill="${body}"/><path d="M41 48 L21 18 L52 35 L65 6 L77 36 L103 18 L87 53Z" fill="${shade}"/><path d="M83 73 Q110 52 121 67 L104 91 L85 88Z" fill="${body}" stroke="${shine}" stroke-width="3"/><path d="M46 86 L36 107 M73 86 L84 107" stroke="${shade}" stroke-width="8"/><path d="M51 68 L57 68 M70 68 L77 68" stroke="${shine}" stroke-width="5"/>`
+    ],
+    metal:[
+      `<path d="M22 72 L30 47 L54 38 L84 48 L99 72 L82 94 L38 94Z" fill="${body}" stroke="${shade}" stroke-width="4"/><path d="M39 48 L36 17 L57 31 L66 7 L78 32 L99 18 L87 54Z" fill="${shine}" stroke="${shade}" stroke-width="4"/><circle cx="47" cy="68" r="7" fill="${shine}"/><circle cx="77" cy="68" r="7" fill="${shine}"/><path d="M30 86 L21 105 M83 87 L94 105" stroke="${shade}" stroke-width="10"/>`,
+      `<path d="M16 75 L22 47 L43 36 L82 40 L106 62 L99 92 L28 95Z" fill="${body}" stroke="${shade}" stroke-width="4"/><path d="M30 46 L42 11 L61 32 L82 10 L91 50Z" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M22 72 L5 58 L13 88 L31 90 M95 74 L119 58 L111 91 L96 92" fill="${shade}" stroke="${shine}" stroke-width="3"/><circle cx="61" cy="66" r="12" fill="${shade}"/><circle cx="61" cy="66" r="5" fill="${shine}"/>`,
+      `<rect x="32" y="37" width="59" height="55" rx="12" fill="${body}" stroke="${shade}" stroke-width="5"/><path d="M38 38 L38 13 L55 29 L63 4 L73 29 L92 13 L86 43Z" fill="${shine}" stroke="${shade}" stroke-width="3"/><rect x="42" y="52" width="39" height="19" rx="7" fill="${shade}"/><circle cx="52" cy="61" r="4" fill="${shine}"/><circle cx="72" cy="61" r="4" fill="${shine}"/><path d="M40 91 L31 108 M82 91 L92 108 M32 54 L15 45 M91 54 L108 45" stroke="${shade}" stroke-width="8" stroke-linecap="round"/>`
+    ],
+    fairy:[
+      `<path d="M27 76 Q25 49 52 42 L78 46 Q99 67 82 89 L45 96Z" fill="${body}"/><path d="M43 47 Q24 13 43 8 Q62 19 58 45 M70 45 Q81 8 101 18 Q101 38 81 56" fill="${shine}" stroke="${shade}" stroke-width="3"/><path d="M32 67 Q5 42 10 71 Q21 90 41 83 M81 66 Q112 43 116 69 Q105 91 81 84" fill="${shine}" stroke="${shade}" stroke-width="3"/><path d="M46 88 L39 107 M73 89 L82 107" stroke="${shade}" stroke-width="7"/>`,
+      `<path d="M45 85 Q25 62 45 42 Q62 23 80 44 Q97 68 77 87Z" fill="${body}"/><path d="M53 50 Q18 14 16 43 Q25 70 55 73Z M70 50 Q105 9 112 39 Q104 69 73 74Z" fill="${shine}" stroke="${shade}" stroke-width="4"/><path d="M46 87 L34 105 M78 86 L92 104" stroke="${shade}" stroke-width="6" stroke-linecap="round"/><circle cx="61" cy="61" r="8" fill="${shine}"/>`,
+      `<path d="M27 77 Q27 50 54 43 L80 51 Q96 71 76 91 L43 92Z" fill="${body}"/><path d="M43 49 L26 17 L54 34 L63 8 L74 36 L98 18 L84 56Z" fill="${shine}"/><path d="M88 74 Q112 81 119 98 Q93 104 80 89Z" fill="${shine}" stroke="${shade}" stroke-width="3"/><path d="M42 86 L36 106 M72 87 L79 106" stroke="${shade}" stroke-width="7"/><path d="M49 68 Q61 78 74 67" stroke="${shade}" stroke-width="4" fill="none"/>`
+    ]
+  };
+  const creature=designs[mon.type][i];
+  const eyes=i===1?`<ellipse cx="51" cy="67" rx="5" ry="6" fill="#fff"/><ellipse cx="75" cy="67" rx="5" ry="6" fill="#fff"/><circle cx="52" cy="68" r="2.5" fill="#111a2d"/><circle cx="76" cy="68" r="2.5" fill="#111a2d"/>`:`<ellipse cx="50" cy="66" rx="4.2" ry="5" fill="#fff"/><ellipse cx="74" cy="66" rx="4.2" ry="5" fill="#fff"/><circle cx="51" cy="67" r="2.2" fill="#10182d"/><circle cx="75" cy="67" r="2.2" fill="#10182d"/>`;
+  const face=i===2?`<path d="M57 80 Q63 73 69 80" fill="none" stroke="${shade}" stroke-width="3" stroke-linecap="round"/>`:`<path d="M57 79 Q63 84 69 79" fill="none" stroke="${shade}" stroke-width="3" stroke-linecap="round"/>`;
+  return `<svg class="${extraClass}" viewBox="0 0 128 124" role="img" aria-label="${esc(mon.name)}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shine}"/><stop offset=".48" stop-color="${body}"/><stop offset="1" stop-color="${shade}"/></linearGradient></defs><ellipse cx="63" cy="111" rx="35" ry="6" fill="#020817" opacity=".42"/><g stroke="${shade}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${creature}<path d="M39 55 Q48 38 63 42 Q79 40 88 56" fill="none" stroke="${shine}" stroke-width="3" opacity=".6"/></g><g>${eyes}${face}</g><path d="M20 31 l4 -7 4 7 -4 7Z M105 33 l3 -6 3 6 -3 6Z" fill="${shine}" opacity=".8"/><circle cx="97" cy="20" r="2.5" fill="${shine}"/></svg>`;
+}
+function typePill(type){const t=TYPE_INFO[type];return `<span class="type-pill" style="display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:99px;color:${t.light};background:${t.color}20;border:1px solid ${t.color}66;font-weight:900"><span>${t.symbol}</span>${t.name}</span>`}
+function statBar(label,value,color){return `<div class="stat-line"><span>${label}</span><div class="stat-track"><div class="stat-fill" style="width:${value/1.5}%;background:${color}"></div></div><b>${value}</b></div>`}
+function renderTitle(){
+  const art=[MON_BY_ID['fire-0'],MON_BY_ID['water-1'],MON_BY_ID['dragon-2']];
+  app.innerHTML=`<div class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">⚔️</span><span class="brand-word">MONSTERFIGHT</span></div></div>
+  <section class="hero panel"><div class="hero-copy"><p class="eyebrow">Tu equipo. Tu estrategia. Tu leyenda.</p><h1>MONSTER<span>FIGHT</span></h1><p>Reúne a tres Monsters, domina sus estadísticas y conquista los ocho gimnasios. Solo quien supere a los líderes podrá desafiar al campeón de la Liga.</p><div class="metrics"><span class="metric">45 Monsters originales</span><span class="metric">15 tipos elementales</span><span class="metric">8 gimnasios + campeón</span></div><form class="name-form" id="startForm"><input class="field" id="playerName" maxlength="18" minlength="1" placeholder="¿Cómo te llamas, entrenador?" autocomplete="name" required aria-required="true"><button class="btn" type="submit">Comenzar aventura <span>→</span></button></form><p class="hint">Cada Monster tiene 300 PS y 300 puntos repartidos entre Ataque, Defensa y Velocidad. Elige bien: tu estrategia importa.</p></div><div class="hero-art"><div class="hero-monster one">${spriteSvg(art[0])}</div><div class="hero-monster two">${spriteSvg(art[1])}</div><div class="hero-monster three">${spriteSvg(art[2])}</div></div></section><p class="footer-note">MONSTERFIGHT · Una liga de criaturas y estrategia</p>`;
+}
+function renderSelect(){
+  const filtered=MONSTERS
+    .filter(m=>(state.filter==='all'||m.type===state.filter)&&(state.classFilter==='all'||m.role===state.classFilter)&&m.name.toLowerCase().includes(state.query.toLowerCase()))
+    .sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
+  const cards=filtered.map(m=>{
+    const chosen=state.selected.includes(m.id);
+    return `<article class="mon-card panel ${chosen?'chosen':''}"><div class="mon-card-top">${typePill(m.type)}</div><div class="mon-art">${spriteSvg(m)}</div><h3>${esc(m.name)}</h3><span class="role-tag">${m.role}</span>${statBar('Ataque',m.attack,'#ff7189')}${statBar('Defensa',m.defense,'#65d5b5')}${statBar('Velocidad',m.speed,'#ffd166')}<button class="btn small card-action ${chosen?'secondary':''}" data-action="toggle-mon" data-id="${m.id}" ${!chosen&&state.selected.length>=3?'disabled':''}>${chosen?'✓ Seleccionado':'Elegir Monster'}</button></article>`;
+  }).join('');
+  const sameAsFailed=state.previousFailedTeam.length===3&&state.previousFailedTeam.slice().sort().join('|')===state.selected.slice().sort().join('|');
+  const progress=[0,1,2].map(i=>`<span class="pick-step ${i<state.selected.length?'filled':''}">${i<state.selected.length?'✓':i+1}</span>`).join('');
+  const chosen=state.selected.map(id=>MON_BY_ID[id]).filter(Boolean);
+  const chosenChips=[0,1,2].map(i=>chosen[i]?`<span class="chosen-chip"><span>${esc(chosen[i].name)}</span></span>`:`<span class="chosen-chip" style="opacity:.48"><span>Espacio ${i+1}</span></span>`).join('');
+  app.innerHTML=`<div class="select-screen"><div class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">⚔️</span><span class="brand-word">MONSTERFIGHT</span></div><button class="btn ghost small" data-action="back-title">← Menú principal</button></div>
+  <div class="section-heading"><div><p class="eyebrow">FORMACIÓN DEL EQUIPO</p><h1>Elige a tus tres Monsters</h1><p>Explora las 45 criaturas, compara sus estadísticas y forma tu trío de combate.</p></div><div class="pick-progress">${progress}<strong>${state.selected.length}/3</strong></div></div>
+  <div class="roster-tools panel"><input class="field" id="monsterSearch" aria-label="Buscar criatura" placeholder="Buscar criatura…" value="${esc(state.query)}"><select class="field" id="typeFilter" aria-label="Filtrar por tipo"><option value="all" ${state.filter==='all'?'selected':''}>Todos los tipos</option>${TYPE_ORDER.map(t=>`<option value="${t}" ${state.filter===t?'selected':''}>${TYPE_INFO[t].name}</option>`).join('')}</select><select class="field" id="classFilter" aria-label="Filtrar por clase"><option value="all" ${state.classFilter==='all'?'selected':''}>Todas las clases</option>${['Ofensivo','Defensivo','Veloz'].map(role=>`<option value="${role}" ${state.classFilter===role?'selected':''}>${role}</option>`).join('')}</select></div>
+  <div class="selection-layout"><div class="roster-grid">${cards||'<p class="muted">No se encontraron Monsters.</p>'}</div></div>
+  <section class="selection-actions panel"><div class="selection-chosen"><span class="selection-chosen-label">Tu trío</span>${chosenChips}</div><div class="selection-buttons"><button class="btn secondary" data-action="random-team">✦ Equipo aleatorio</button><button class="btn" data-action="confirm-team" ${state.selected.length!==3||sameAsFailed?'disabled':''}>Confirmar equipo →</button></div>${sameAsFailed?'<p class="team-warning">Cambia al menos una criatura para volver a intentarlo.</p>':''}</section></div>`;
+  syncSoundButton();
+}
+function renderMap(){
+  const teamCards=state.playerTeam.map(m=>`<div class="team-mini panel">${spriteSvg(m)}<div><strong>${esc(m.name)}</strong><small>${TYPE_INFO[m.type].name} · ATQ ${m.attack} / DEF ${m.defense} / VEL ${m.speed}</small></div></div>`).join('');
+  const gymCards=GYMS.map((g,i)=>{
+    const done=i<state.gymWins,active=i===state.gymWins,locked=i>state.gymWins;
+    const t=TYPE_INFO[g.type];
+    const status=done?'INSIGNIA OBTENIDA':active?'SIGUIENTE RETO':'BLOQUEADO';
+    return `<article class="gym-card panel ${done?'done':''} ${active?'active':''} ${locked?'locked':''}" style="--gym-color:${t.color};--card-order:${i}">
+      <div class="gym-topline"><span>GIMNASIO ${String(i+1).padStart(2,'0')}</span><span class="gym-state ${done?'done':''}">${done?'✓ SUPERADO':locked?'🔒 BLOQUEADO':'◆ DISPONIBLE'}</span></div>
+      <div class="gym-emblem">${t.symbol}</div><h3>${esc(g.leader)}</h3><div class="gym-type" style="color:${t.color}">TIPO ${t.name.toUpperCase()}</div>
+      ${active?`<button class="btn small" data-action="start-gym" data-index="${i}">Entrar a la arena →</button>`:done?'<div class="gym-card-status">✓ Insignia conseguida</div>':'<div class="gym-card-status" style="color:#9aa8c4">Supera el reto anterior</div>'}
+    </article>`;
+  }).join('');
+  const championAction=state.gymWins===8?(state.isChampion?`<button class="btn" data-action="postgame">Defender el título →</button>`:`<button class="btn" data-action="start-champion">Desafiar a Red →</button>`):'';
+  app.innerHTML=`<div class="topbar"><div><div class="brand"><span class="brand-mark" aria-hidden="true">⚔️</span><span class="brand-word">MONSTERFIGHT</span></div><div class="muted" style="font-size:12px;margin-top:4px">Entrenador: ${esc(state.playerName)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-action="type-chart">Tabla de tipos</button></div></div>
+  <section class="league-hero panel"><div class="league-hero-copy"><p class="eyebrow" style="margin:0 0 5px">LIGA MONSTERFIGHT · TEMPORADA DE DESAFÍOS</p><h1>Camino al campeonato</h1><p>Supera a los ocho líderes para ganarte el derecho de retar a Red.</p></div><div class="league-hero-progress">${Array.from({length:8},(_,i)=>`<span class="progress-dot ${i<state.gymWins?'done':i===state.gymWins?'next':''}">${i<state.gymWins?'✓':i+1}</span>`).join('')}</div></section>
+  <section class="league-squad panel"><div class="league-squad-title"><strong>Tu escuadrón</strong><div class="muted" style="font-size:10px">${state.gymWins}/8 gimnasios</div></div><div class="campaign-team">${teamCards}</div></section>
+  <div class="gym-grid">${gymCards}</div>
+  <section class="league-finale panel" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div><p class="eyebrow" style="margin:0 0 5px">EL ÚLTIMO DESAFÍO</p><h2 style="margin:0 0 4px">${state.isChampion?'El título es tuyo':'La Liga te espera'}</h2><p class="muted" style="margin:0">${state.isChampion?'Defiende tu corona ante equipos aleatorios sin límite.':state.gymWins===8?'Solo queda vencer al campeón Red.':'Los gimnasios se desbloquean en orden.'}</p></div>${championAction||'<span class="muted" style="font-size:12px">Campeón vigente: Red</span>'}</section>`;
+  syncSoundButton();
+}
+function renderBattle(){
+  const b=state.battle;if(!b)return;
+  const p=b.playerTeam[b.playerActive],e=b.enemyTeam[b.enemyActive];
+  if(!p||!e)return;
+  const pPct=Math.max(0,p.hp/300*100),ePct=Math.max(0,e.hp/300*100);
+  const moves=MOVE_BOOK[p.type];
+  const moveButtons=moves.map((move,i)=>{
+    const ready=p.readyAt[i]<=b.round,wait=Math.max(0,p.readyAt[i]-b.round);
+    return `<button class="move-btn" data-action="attack" data-move="${i}" ${!ready||b.busy?'disabled':''}><span class="move-copy"><strong>${esc(move[0])}</strong><small>Potencia ${move[1]} · Recarga ${move[2]}</small><span class="cooldown ${!ready?'':'cooldown-empty'}">${!ready?`Disponible en ${wait} turno(s)`:'Disponible'}</span></span><span class="move-power">${move[1]}</span></button>`;
+  }).join('');
+  const bench=b.playerTeam.map((m,i)=>`<button class="bench-btn ${i===b.playerActive?'active':''}" data-action="switch" data-index="${i}" ${i===b.playerActive||m.hp<=0||b.busy?'disabled':''}>${spriteSvg(m)}<span><strong>${esc(m.name)}</strong><small>${m.hp>0?`${m.hp}/300 PS`:'Debilitado'}</small></span></button>`).join('');
+  const encounter=b.mode==='defense'?`DEFENSA DEL TÍTULO · RACHA ${state.defenseStreak}`:b.kind==='champion'?'COMBATE POR EL CAMPEONATO':`GIMNASIO ${b.gymIndex+1} DE 8`;
+  const pClass=b.anim==='player-attack'?'attacking':b.anim==='player-return'?'returning':b.anim==='player-sendout'?'sending-out':b.hit==='player'?'hit':'';
+  const eClass=b.anim==='enemy-attack'?'attacking':b.anim==='enemy-sendout'?'sending-out':b.hit==='enemy'?'hit':'';
+  const makeFx=(target)=>b.fx?.target===target?`<span class="battle-fx" style="--fx-color:${b.fx.color}"><strong>${esc(b.fx.text)}</strong>${b.fx.effect?`<small>${esc(b.fx.effect)}</small>`:''}</span>`:'';
+  app.innerHTML=`<div class="battle-shell">
+    <div class="battle-head"><div><p class="eyebrow" style="margin-bottom:4px">${encounter}</p><h2>${esc(b.trainer)} <span class="muted" style="font-size:14px;font-weight:700">VS</span> ${esc(state.playerName)}</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-action="type-chart">Tabla de tipos</button><button class="btn danger small" data-action="forfeit" ${b.busy?'disabled':''}>Rendirse</button></div></div>
+    <section class="arena ${b.hit==='player'?'flash-player':b.hit==='enemy'?'flash-foe':''}"><div class="battlefield">
+      <div class="fighter foe ${eClass}"><div class="fighter-info"><h3>${esc(e.name)}</h3><div class="fighter-sub"><span>${TYPE_INFO[e.type].name} · ${e.role}</span><span>${e.hp>0?'EN PIE':'DEBILITADO'}</span></div><div class="hp-track"><div class="hp-fill ${hpClass(ePct)}" style="width:${ePct}%"></div></div><span class="hp-number">${e.hp} / 300 PS</span></div><div class="fighter-art">${spriteSvg(e)}${makeFx('enemy')}</div></div>
+      <div class="fighter player ${pClass}"><div class="fighter-art">${spriteSvg(p)}${makeFx('player')}</div><div class="fighter-info"><h3>${esc(p.name)}</h3><div class="fighter-sub"><span>${TYPE_INFO[p.type].name} · ${p.role}</span><span>${p.hp>0?'EN PIE':'DEBILITADO'}</span></div><div class="hp-track"><div class="hp-fill ${hpClass(pPct)}" style="width:${pPct}%"></div></div><span class="hp-number">${p.hp} / 300 PS</span></div></div>
+      <div class="versus">VS</div></div><div class="battle-log" aria-live="polite">${esc(b.log||`¡${esc(state.playerName)}! ¿Qué hará ${esc(p.name)}?`)}</div></section>
+    <div class="battle-controls"><section class="control-panel panel"><h3>¿Qué hará ${esc(p.name)}?</h3><div class="move-grid">${moveButtons}</div></section><section class="control-panel panel"><h3>Tu equipo</h3><div class="bench-list">${bench}</div></section></div>
+  </div>`;
+}
+function renderResult(){
+  const r=state.lastResult;const win=r?.won;const defense=r?.mode==='defense';
+  let title,subtitle,icon,stats,button;
+  if(win&&r.kind==='champion'){
+    title='¡Eres el campeón!';icon='🏆';subtitle=`Has derrotado a Red y conquistado la Liga MonsterFight. Pero tu historia no termina aquí: ahora podrás defender el título ante equipos aleatorios, en una serie de combates sin límite.`;stats=`<span>8 gimnasios superados</span><span>Red derrotado</span><span>Campeón de la Liga</span>`;button='Continuar al postgame →';
+  }else if(win&&defense){
+    title='¡Título defendido!';icon='👑';subtitle=`Has superado a otro equipo retador. Tu racha de defensas consecutivas ahora es de ${state.defenseStreak}. Un nuevo equipo aleatorio está listo para desafiarte.`;stats=`<span>Defensas: ${state.defenseStreak}</span><span>Récord: ${state.bestDefense}</span><span>Equipo rival aleatorio</span>`;button='Siguiente retador →';
+  }else if(win){
+    title='¡Victoria en el gimnasio!';icon='✦';subtitle=`Has vencido a ${esc(r.trainer)}. Tus Monsters recuperan todos sus PS antes del siguiente desafío. La ruta hacia Red continúa.`;stats=`<span>${state.gymWins} / 8 gimnasios</span><span>Equipo recuperado</span><span>Victoria registrada</span>`;button='Continuar la Liga →';
+  }else if(defense){
+    title='La defensa ha terminado';icon='⚔';subtitle=`Tu racha terminó en ${r.streakAtLoss} defensas. El título queda libre, pero aún puedes volver a desafiar a Red desde la Liga.`;stats=`<span>Racha: ${r.streakAtLoss}</span><span>Récord: ${state.bestDefense}</span><span>Red sigue en la Liga</span>`;button='Volver a la Liga →';
+  }else{
+    title='Equipo debilitado';icon='◇';subtitle='Tus tres Monsters han caído. Para volver a intentarlo tendrás que formar un nuevo equipo de tres criaturas. La ruta de los gimnasios empezará de nuevo.';stats='<span>Equipo derrotado</span><span>Progreso de gimnasios reiniciado</span>';button='Formar otro equipo →';
+  }
+  app.innerHTML=`<section class="result-panel panel"><div class="result-icon">${icon}</div><p class="eyebrow">${win?'Combate finalizado · Victoria':'Combate finalizado · Derrota'}</p><h1>${title}</h1><p>${subtitle}</p><div class="result-stats">${stats}</div><button class="btn" data-action="continue-result">${button}</button></section>`;
+}
+function renderPostgame(){
+  app.innerHTML=`<div class="topbar"><div><div class="brand"><span class="brand-mark" aria-hidden="true">⚔️</span><span class="brand-word">MONSTERFIGHT</span></div><div class="muted" style="font-size:11px;margin-top:4px">La Liga · Defensa del campeonato</div></div><button class="btn ghost small" data-action="back-map">← Volver a la Liga</button></div>
+  <section class="postgame-hero panel"><div><span class="champ-badge">👑 Campeón vigente</span><p class="eyebrow" style="margin-top:19px">Postgame · Desafío infinito</p><h1>Defiende tu título.</h1><p class="muted" style="line-height:1.7;max-width:570px">Cada combate te enfrentará a un equipo nuevo de tres Monsters, elegido al azar entre los 45 disponibles. Gana para mantener tu corona y aumentar tu racha. La defensa continúa hasta que tu equipo caiga.</p><div class="postgame-actions"><button class="btn" data-action="start-defense">Entrar a la arena →</button><button class="btn secondary" data-action="back-map">Ver gimnasios</button></div></div><div class="postgame-art">${spriteSvg(MON_BY_ID['metal-1'])}</div></section>
+  <div class="grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px"><div class="panel" style="padding:18px"><p class="eyebrow">Defensas actuales</p><div class="defense-count">${state.defenseStreak}</div><small class="muted">Victorias consecutivas</small></div><div class="panel" style="padding:18px"><p class="eyebrow">Récord personal</p><div class="defense-count">${state.bestDefense}</div><small class="muted">Mejor racha guardada</small></div><div class="panel" style="padding:18px"><p class="eyebrow">Rivales</p><div class="defense-count">∞</div><small class="muted">Equipos aleatorios</small></div></div><p class="footer-note">Cada victoria restaura por completo los PS de tus Monsters antes del siguiente combate.</p>`;
+}
+function showTypeChart(){
+  const header=`<th>Ataque ↓ / Defensa →</th>${TYPE_ORDER.map(t=>`<th>${TYPE_INFO[t].symbol}<br>${TYPE_INFO[t].name}</th>`).join('')}`;
+  const rows=TYPE_ORDER.map(atk=>`<tr><td><span style="color:${TYPE_INFO[atk].color}">${TYPE_INFO[atk].symbol} ${TYPE_INFO[atk].name}</span></td>${TYPE_ORDER.map(def=>{const v=mult(atk,def);return `<td class="${v===2?'effect-x2':v===.5?'effect-half':''}">${v===2?'×2':v===.5?'½':'—'}</td>`}).join('')}</tr>`).join('');
+  const modal=document.createElement('div');modal.className='chart-overlay';modal.id='typeChartModal';
+  modal.innerHTML=`<section class="chart-dialog"><div class="chart-head"><div><p class="eyebrow" style="margin-bottom:5px">Referencia de combate</p><h2>Tabla de tipos</h2></div><button class="btn ghost small" data-action="close-chart">Cerrar ✕</button></div><div class="chart-scroll"><table class="type-table"><thead><tr>${header}</tr></thead><tbody>${rows}</tbody></table></div><p class="chart-note"><b>×2</b> = daño supereficaz · <b>½</b> = daño poco eficaz · <b>—</b> = daño normal. El daño se calcula como (Potencia × Ataque ÷ Defensa) × multiplicador. El Monster con mayor Velocidad ataca primero.</p></section>`;
+  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-action=\"close-chart\"]'))modal.remove()});
+  document.body.appendChild(modal);
+}
+function render(){
+  if(state.screen==='title')renderTitle();
+  else if(state.screen==='select')renderSelect();
+  else if(state.screen==='map')renderMap();
+  else if(state.screen==='battle')renderBattle();
+  else if(state.screen==='result')renderResult();
+  else if(state.screen==='postgame')renderPostgame();
+  syncSoundButton();
+  if(state.screen==='battle'&&state.soundOn)startBattleMusic();
+  else stopBattleMusic();
+}
+
+function startBattle({team,trainer,mode='campaign',kind='gym',gymIndex=null}){
+  restoreTeam(state.playerTeam);
+  state.mode=mode;
+  state.battle={playerTeam:state.playerTeam,playerActive:0,enemyTeam:team.map(cloneMonster),enemyActive:0,trainer,mode,kind,gymIndex,round:1,log:`${trainer} te reta. ¡Que comience el combate!`,ended:false,busy:false,anim:'',hit:'',fx:null};
+  state.screen='battle';render();
+}
+function startGym(index){
+  const gym=GYMS[index];
+  startBattle({team:gym.team,trainer:gym.leader,mode:'campaign',kind:'gym',gymIndex:index});
+}
+function startChampion(){startBattle({team:CHAMPION.team,trainer:CHAMPION.leader,mode:'campaign',kind:'champion'});}
+function createRandomRival(){
+  const pool=[...MONSTERS];const team=[];
+  while(team.length<3){const index=Math.floor(Math.random()*pool.length);team.push(pool.splice(index,1)[0].id)}
+  const names=['Rival Nova','Astra','Darian','Vega','Kai','Lumen','Rocco','Iris','Nébula','Soren'];
+  return {team,trainer:names[Math.floor(Math.random()*names.length)]};
+}
+function startDefense(){
+  state.defenseStreak=0;
+  launchDefenseRound();
+}
+function launchDefenseRound(){
+  restoreTeam(state.playerTeam);
+  const rival=createRandomRival();
+  startBattle({team:rival.team,trainer:rival.trainer,mode:'defense',kind:'defense'});
+}
+function activeIndex(team,previous){if(team[previous]&&team[previous].hp>0)return previous;return team.findIndex(m=>m.hp>0)}
+async function finishBattle(won,reason='normal'){
+  const b=state.battle;if(!b||b.ended||b.ending)return;
+  b.ending=true;b.busy=true;b.anim='';b.hit='';b.fx=null;
+  b.log=reason==='forfeit'?'Has decidido retirarte del combate.':won?`¡${state.playerName} ha ganado el combate!`:`¡${b.trainer} ha ganado el combate!`;
+  render();
+  await wait(reason==='forfeit'?650:1150);
+  if(state.battle!==b)return;
+  b.ended=true;
+  const mode=b.mode,kind=b.kind,trainer=b.trainer;
+  if(won){
+    if(mode==='defense'){
+      state.defenseStreak++;
+      if(state.defenseStreak>state.bestDefense){state.bestDefense=state.defenseStreak;saveBest(state.bestDefense)}
+    }else if(kind==='gym'){
+      state.gymWins=Math.max(state.gymWins,b.gymIndex+1);
+    }
+  }
+  state.lastResult={won,mode,kind,trainer,streakAtLoss:state.defenseStreak};
+  playSfx(won?'win':'lose');
+  if(!won&&mode==='defense')state.isChampion=false;
+  state.screen='result';render();
+}
+function say(message){if(state.battle)state.battle.log=message}
+function performMove(isPlayer,moveIndex){
+  const b=state.battle;if(!b||b.ended)return false;
+  const attacker=isPlayer?b.playerTeam[b.playerActive]:b.enemyTeam[b.enemyActive];
+  const defender=isPlayer?b.enemyTeam[b.enemyActive]:b.playerTeam[b.playerActive];
+  if(!attacker||!defender||attacker.hp<=0||defender.hp<=0)return false;
+  const move=MOVE_BOOK[attacker.type][moveIndex];
+  if(attacker.readyAt[moveIndex]>b.round)return false;
+  attacker.readyAt[moveIndex]=b.round+move[2]+1;
+  const factor=mult(attacker.type,defender.type);
+  const raw=(move[1]*attacker.attack)/Math.max(1,defender.defense)*factor;
+  const damage=Math.max(1,Math.floor(raw));
+  defender.hp=Math.max(0,defender.hp-damage);
+  say(`${attacker.name} usó ${move[0]}. ${effectText(factor)} ${damage} PS de daño.`);
+  return true;
+}
+function chooseEnemyMove(){
+  const b=state.battle,e=currentEnemy(),p=currentPlayer();
+  const ready=MOVE_BOOK[e.type].map((m,i)=>({m,i})).filter(x=>e.readyAt[x.i]<=b.round);
+  ready.sort((a,c)=>{
+    const da=(a.m[1]*e.attack)/p.defense*mult(e.type,p.type);
+    const dc=(c.m[1]*e.attack)/p.defense*mult(e.type,p.type);
+    return dc-da;
+  });
+  return ready[0]?.i??0;
+}
+function normalizeBattle(){
+  const b=state.battle;if(!b||b.ended||b.ending)return false;
+  if(!b.playerTeam.some(m=>m.hp>0)){finishBattle(false);return false}
+  if(!b.enemyTeam.some(m=>m.hp>0)){finishBattle(true);return false}
+  const oldPlayer=b.playerActive,oldEnemy=b.enemyActive;
+  b.playerActive=activeIndex(b.playerTeam,b.playerActive);
+  b.enemyActive=activeIndex(b.enemyTeam,b.enemyActive);
+  if(oldPlayer!==b.playerActive&&b.playerActive>=0){
+    b.anim='player-sendout';b.hit='';
+    say(`¡${b.playerTeam[oldPlayer].name} se ha debilitado! ¡Adelante, ${b.playerTeam[b.playerActive].name}!`);
+    playSfx('switch');
+  }
+  if(oldEnemy!==b.enemyActive&&b.enemyActive>=0){
+    b.anim='enemy-sendout';b.hit='';
+    say(`¡${b.enemyTeam[oldEnemy].name} se ha debilitado! ${b.trainer} envía a ${b.enemyTeam[b.enemyActive].name}.`);
+    playSfx('switch');
+  }
+  return true;
+}
+function endRound(){
+  const b=state.battle;if(!b||b.ended||b.ending)return;
+  if(!normalizeBattle())return;
+  b.round++;
+  render();
+}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function animatedMove(isPlayer,moveIndex){
+  const b=state.battle;if(!b||b.ended||b.ending)return false;
+  const attacker=isPlayer?currentPlayer():currentEnemy();
+  const defender=isPlayer?currentEnemy():currentPlayer();
+  if(!attacker||!defender||attacker.hp<=0||defender.hp<=0)return false;
+  const move=MOVE_BOOK[attacker.type][moveIndex];
+  const target=isPlayer?'enemy':'player';
+  const factor=mult(attacker.type,defender.type);
+  b.anim=isPlayer?'player-attack':'enemy-attack';b.hit='';b.fx=null;
+  b.log=`${attacker.name} se prepara para usar ${move[0]}…`;
+  playSfx('attack');
+  render();
+  await wait(720);
+  if(!state.battle||state.battle!==b||b.ended||b.ending)return false;
+  const before=defender.hp;
+  if(!performMove(isPlayer,moveIndex))return false;
+  const damage=before-defender.hp;
+  b.anim='';b.hit=target;
+  b.fx={target,text:`−${damage} PS`,effect:factor===1?'':effectText(factor),color:TYPE_INFO[attacker.type].color};
+  playSfx('hit');
+  render();
+  await wait(1650);
+  if(!state.battle||state.battle!==b||b.ended||b.ending)return false;
+
+  // Una criatura debilitada y su reemplazo reciben mensajes propios, no se pisan.
+  b.fx=null;
+  if(defender.hp<=0){
+    b.hit=target;
+    b.log=`¡${defender.name} se ha debilitado!`;
+    playSfx('faint');
+    render();
+    await wait(850);
+    if(!state.battle||state.battle!==b||b.ended||b.ending)return false;
+  }
+  b.hit='';
+  if(!normalizeBattle())return false;
+  render();
+  if(b.anim==='player-sendout'||b.anim==='enemy-sendout'){
+    await wait(820);
+    if(!state.battle||state.battle!==b||b.ended||b.ending)return false;
+    b.anim='';render();
+  }
+  await wait(320);
+  return !b.ended&&!b.ending;
+}
+async function playerAttack(moveIndex){
+  const b=state.battle,p=currentPlayer(),e=currentEnemy();
+  if(!b||b.ended||b.busy||!p||!e||p.readyAt[moveIndex]>b.round)return;
+  b.busy=true;b.log='¡El combate continúa!';render();
+  const playerFirst=p.speed>=e.speed;
+  const enemyMove=chooseEnemyMove();
+  if(playerFirst){
+    await animatedMove(true,moveIndex);
+    if(!b.ended&&p.hp>0&&currentEnemy()===e&&e.hp>0){await animatedMove(false,enemyMove)}
+  }else{
+    await animatedMove(false,enemyMove);
+    if(!b.ended&&p.hp>0&&currentPlayer()===p&&currentEnemy()?.hp>0){await animatedMove(true,moveIndex)}
+  }
+  if(!b.ended&&!b.ending){b.busy=false;b.anim='';b.hit='';b.fx=null;endRound()}
+}
+async function playerSwitch(index){
+  const b=state.battle;if(!b||b.ended||b.ending||b.busy)return;
+  if(index===b.playerActive||!b.playerTeam[index]||b.playerTeam[index].hp<=0)return;
+  b.busy=true;b.anim='player-return';b.log=`¡${b.playerTeam[b.playerActive].name}, vuelve!`;
+  playSfx('switch');render();
+  await wait(650);
+  if(!state.battle||state.battle!==b||b.ended||b.ending)return;
+  const old=b.playerTeam[b.playerActive].name;
+  b.playerActive=index;b.anim='player-sendout';b.fx=null;
+  b.log=`${old} regresa. ¡Adelante, ${b.playerTeam[index].name}!`;
+  playSfx('switch');render();
+  await wait(850);
+  if(!state.battle||state.battle!==b||b.ended||b.ending)return;
+  b.anim='';render();
+  const move=chooseEnemyMove();
+  await animatedMove(false,move);
+  if(!b.ended&&!b.ending){b.busy=false;b.anim='';b.hit='';b.fx=null;endRound()}
+}
+function continueResult(){
+  const r=state.lastResult;if(!r)return;
+  if(r.won&&r.kind==='champion'){
+    state.isChampion=true;state.mode='defense';state.defenseStreak=0;restoreTeam(state.playerTeam);state.screen='postgame';
+  }else if(r.won&&r.mode==='defense'){
+    restoreTeam(state.playerTeam);launchDefenseRound();return;
+  }else if(r.won){
+    restoreTeam(state.playerTeam);state.screen='map';
+  }else if(r.mode==='defense'){
+    state.defenseStreak=0;state.mode='campaign';state.screen='map';
+  }else{
+    state.previousFailedTeam=state.selected.slice();state.gymWins=0;state.currentGym=0;state.selected=[];state.playerTeam=[];state.filter='all';state.query='';state.screen='select';
+  }
+  state.battle=null;state.lastResult=null;render();
+}
+function toggleMonster(id){
+  if(state.selected.includes(id)){state.selected=state.selected.filter(x=>x!==id)}
+  else if(state.selected.length<3){state.selected.push(id)}
+  else{notify('Tu equipo ya tiene tres Monsters. Quita uno para cambiarlo.');return}
+  playSfx('select');renderSelect();
+}
+function randomizeTeam(){
+  const previous=state.previousFailedTeam.slice().sort().join('|');
+  let pool=[...MONSTERS],team=[];
+  for(let attempt=0;attempt<40;attempt++){
+    pool=[...MONSTERS];team=[];
+    while(team.length<3){const index=Math.floor(Math.random()*pool.length);team.push(pool.splice(index,1)[0].id)}
+    if(team.slice().sort().join('|')!==previous)break;
+  }
+  state.selected=team;playSfx('random');renderSelect();notify('¡Equipo aleatorio formado!');
+}
+function confirmTeam(){
+  if(state.selected.length!==3)return;
+  const same=state.previousFailedTeam.length===3&&state.previousFailedTeam.slice().sort().join('|')===state.selected.slice().sort().join('|');
+  if(same){notify('Cambia al menos una criatura para formar un equipo nuevo.');return}
+  state.playerTeam=state.selected.map(cloneMonster);state.gymWins=0;state.currentGym=0;state.isChampion=false;state.defenseStreak=0;state.screen='map';render();
+}
+
+app.addEventListener('click',e=>{
+  const button=e.target.closest('[data-action]');if(!button)return;
+  const action=button.dataset.action;
+  if(action==='back-title'){state.screen='title';render()}
+  else if(action==='toggle-mon')toggleMonster(button.dataset.id);
+  else if(action==='remove-selected'){state.selected.splice(Number(button.dataset.index),1);renderSelect()}
+  else if(action==='confirm-team')confirmTeam();
+  else if(action==='random-team')randomizeTeam();
+  else if(action==='start-gym')startGym(Number(button.dataset.index));
+  else if(action==='start-champion')startChampion();
+  else if(action==='postgame'){state.screen='postgame';render()}
+  else if(action==='start-defense')startDefense();
+  else if(action==='back-map'){state.screen='map';render()}
+  else if(action==='attack')playerAttack(Number(button.dataset.move));
+  else if(action==='switch')playerSwitch(Number(button.dataset.index));
+  else if(action==='continue-result')continueResult();
+  else if(action==='forfeit')finishBattle(false,'forfeit');
+  else if(action==='type-chart'){playSfx('select');showTypeChart();}
+  else if(action==='close-chart'){const modal=document.getElementById('typeChartModal');if(modal)modal.remove();}
+});
+app.addEventListener('submit',e=>{
+  if(e.target.id==='startForm'){
+    e.preventDefault();
+    const input=document.getElementById('playerName');
+    const clean=input.value.trim();
+    if(!clean){input.setCustomValidity('Escribe tu nombre de entrenador para comenzar.');input.reportValidity();input.focus();return;}
+    input.setCustomValidity('');
+    state.playerName=clean.slice(0,18);state.screen='select';render();
+  }
+});
+app.addEventListener('input',e=>{
+  if(e.target.id==='playerName')e.target.setCustomValidity('');
+  if(e.target.id==='monsterSearch'){state.query=e.target.value;const cursor=e.target.selectionStart;renderSelect();const field=document.getElementById('monsterSearch');field.focus();field.setSelectionRange(cursor,cursor)}
+});
+app.addEventListener('change',e=>{
+  if(e.target.id==='typeFilter'){state.filter=e.target.value;renderSelect()}
+  if(e.target.id==='classFilter'){state.classFilter=e.target.value;renderSelect()}
+});
+document.addEventListener('click',e=>{if(e.target.id==='typeChartModal')e.target.remove()});
+render();
+</script>
+</body>
+</html>
