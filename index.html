@@ -1108,7 +1108,7 @@ function startBattleMusic(){
   if(!state.musicGain){state.musicGain=ctx.createGain();state.musicGain.gain.value=.0001;state.musicGain.connect(ctx.destination)}
   const now=ctx.currentTime;
   state.musicGain.gain.cancelScheduledValues(now);
-  state.musicGain.gain.setTargetAtTime(.58,now,.22);
+  state.musicGain.gain.setTargetAtTime(.20,now,.22);
   scheduleBattleMusic();
 }
 function stopBattleMusic(){
